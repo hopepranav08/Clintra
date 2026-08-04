@@ -11,7 +11,7 @@
 
 **The Problem**: Traditional drug discovery takes **10-15 years** and costs **$2.6 billion** per drug, with a **90% failure rate**. Researchers spend months manually searching through millions of research papers, clinical trials, and molecular databases to find potential treatments for diseases like cancer, Alzheimer's, and COVID-19.
 
-**Our Solution**: Clintra leverages cutting-edge AI to **accelerate drug discovery by 10x**, helping researchers find potential treatments in days instead of years through intelligent literature analysis, hypothesis generation, and molecular data integration.
+**Our Solution**: Clintra uses retrieval-augmented generation to compress the literature-review phase of early drug discovery — surfacing relevant papers, compounds and trial data in a single pass instead of four separate manual searches, then grounding every AI-generated hypothesis in the sources it actually retrieved.
 
 ---
 
@@ -19,7 +19,7 @@
 
 ### 1. 🧠 **Cerebras AI - Llama 3.1-8B**
 - **High-Performance Inference**: Powers real-time hypothesis generation and research analysis
-- **Superior Context Understanding**: Processes complex biomedical literature with unmatched accuracy
+- **Grounded, Not Guessed**: Every answer is tied back to retrieved source documents, with citations to the original literature
 - **Lightning-Fast Responses**: Delivers comprehensive research insights in seconds
 - **Research-Grade AI**: Specialized for scientific reasoning and evidence-based conclusions
 
@@ -223,12 +223,15 @@ clintra/
 - **👥 Team Features**: Workspaces, chat history, real-time collaboration
 - **📱 Modern UI**: Modern yet simple interface with a nice theme
 
-### **🚀 Performance Metrics**
-- **⚡ Response Time**: < 30-40 seconds for literature search
-- **🧠 AI Accuracy**: 95%+ relevant hypothesis generation
-- **📊 Data Coverage**: 34M+ PubMed articles, 111M+ PubChem compounds
-- **🔄 Reliability**: 99.9% uptime with error handling
-- **👥 Scalability**: Supports 1000+ concurrent researchers
+### **🚀 What It Reaches**
+- **📊 Data Coverage**: PubMed (34M+ articles), PubChem (111M+ compounds), the Protein Data Bank, and ClinicalTrials.gov — queried live, not from a stale snapshot
+- **🧠 Model Routing**: Cerebras Llama 3.1-8B for low-latency generation, GPT-4 for higher-reasoning passes
+- **🔍 Retrieval**: Pinecone vector search over embedded biomedical literature
+- **🔐 API Layer**: JWT-authenticated FastAPI with request rate limiting
+- **🐳 Deployment**: Containerized microservices via Docker Compose
+
+> Performance numbers are deliberately not published here — the project has not been
+> benchmarked under load, and unmeasured figures would be worse than none.
 
 
 ## 🌟 **Impact & Future Vision**
