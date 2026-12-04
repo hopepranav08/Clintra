@@ -1,0 +1,475 @@
+{
+ "PubTator3": [
+  {
+   "pmid": 37344841,
+   "id": "10286395",
+   "passages": [
+    {
+     "infons": {
+      "name_3": "surname:Jia;given-names:Renbing",
+      "name_2": "surname:Yao;given-names:Yiran",
+      "name_1": "surname:Zheng;given-names:Yue",
+      "name_0": "surname:Hua;given-names:Yu",
+      "year": "2023",
+      "article-id_publisher-id": "4263",
+      "article-id_doi": "10.1186/s12967-023-04263-8",
+      "title": "Keywords",
+      "type": "front",
+      "elocation-id": "403",
+      "volume": "21",
+      "license": "Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or other third party material in this article are included in the article's Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article's Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/. The Creative Commons Public Domain Dedication waiver (http://creativecommons.org/publicdomain/zero/1.0/) applies to the data made available in this article, unless otherwise stated in a credit line to the data.",
+      "name_10": "surname:Jia;given-names:Renbing",
+      "section_type": "TITLE",
+      "name_11": "surname:Ge;given-names:Shengfang",
+      "kwd": "Metformin Cancer Hallmarks Mechanisms",
+      "name_9": "surname:Zhuang;given-names:Ai",
+      "name_8": "surname:Ge;given-names:Shengfang",
+      "name_7": "surname:Ge;given-names:Shengfang",
+      "name_6": "surname:Jia;given-names:Renbing",
+      "name_5": "surname:Zhuang;given-names:Ai",
+      "name_4": "surname:Ge;given-names:Shengfang",
+      "article-id_pmc": "10286395",
+      "article-id_pmid": "37344841"
+     },
+     "offset": 0,
+     "text": "Metformin and cancer hallmarks: shedding new lights on therapeutic repurposing",
+     "annotations": [
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      }
+     ]
+    },
+    {
+     "infons": {
+      "section_type": "ABSTRACT",
+      "type": "abstract"
+     },
+     "offset": 79,
+     "text": "Metformin is a well-known anti-diabetic drug that has been repurposed for several emerging applications, including as an anti-cancer agent. It boasts the distinct advantages of an excellent safety and tolerability profile and high cost-effectiveness at less than one US dollar per daily dose. Epidemiological evidence reveals that metformin reduces the risk of cancer and decreases cancer-related mortality in patients with diabetes; however, the exact mechanisms are not well understood. Energy metabolism may be central to the mechanism of action. Based on altering whole-body energy metabolism or cellular state, metformin's modes of action can be divided into two broad, non-mutually exclusive categories: \"direct effects\", which induce a direct effect on cancer cells, independent of blood glucose and insulin levels, and \"indirect effects\" that arise from systemic metabolic changes depending on blood glucose and insulin levels. In this review, we summarize an updated account of the current knowledge on metformin antitumor action, elaborate on the underlying mechanisms in terms of the hallmarks of cancer, and propose potential applications for repurposing metformin for cancer therapeutics.",
+     "annotations": [
+      {
+       "infons": {
+        "identifier": "3630",
+        "type": "Gene",
+        "name": "INS",
+        "normalized_id": 3630
+       },
+       "text": "insulin"
+      },
+      {
+       "infons": {
+        "identifier": "3630",
+        "type": "Gene",
+        "name": "INS",
+        "normalized_id": 3630
+       },
+       "text": "insulin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D003920",
+        "type": "Disease",
+        "name": "Diabetes Mellitus",
+        "normalized_id": "D003920"
+       },
+       "text": "diabetes"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D005947",
+        "type": "Chemical",
+        "name": "Glucose",
+        "normalized_id": "D005947"
+       },
+       "text": "glucose"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D003920",
+        "type": "Disease",
+        "name": "Diabetes Mellitus",
+        "normalized_id": "D003920"
+       },
+       "text": "diabetic"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D005947",
+        "type": "Chemical",
+        "name": "Glucose",
+        "normalized_id": "D005947"
+       },
+       "text": "glucose"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      },
+      {
+       "infons": {
+        "identifier": "9606",
+        "type": "Species",
+        "name": "9606",
+        "normalized_id": 9606
+       },
+       "text": "patients"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "pmid": 24393785,
+   "id": "24393785",
+   "passages": [
+    {
+     "infons": {
+      "journal": "Nat Rev Endocrinol. 2014 Mar;10(3):143-56. doi: 10.1038/nrendo.2013.256. Epub ",
+      "year": "2014",
+      "type": "title",
+      "authors": "Pernicova I, Korbonits M"
+     },
+     "offset": 0,
+     "text": "Metformin--mode of action and clinical implications for diabetes and cancer.",
+     "annotations": [
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D003920",
+        "type": "Disease",
+        "name": "Diabetes Mellitus",
+        "normalized_id": "D003920"
+       },
+       "text": "diabetes"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      }
+     ]
+    },
+    {
+     "infons": {
+      "type": "abstract"
+     },
+     "offset": 77,
+     "text": "Metformin has been the mainstay of therapy for diabetes mellitus for many years; however, the mechanistic aspects of metformin action remained ill-defined. Recent advances revealed that this drug, in addition to its glucose-lowering action, might be promising for specifically targeting metabolic differences between normal and abnormal metabolic signalling. The knowledge gained from dissecting the principal mechanisms by which metformin works can help us to develop novel treatments. The centre of metformin's mechanism of action is the alteration of the energy metabolism of the cell. Metformin exerts its prevailing, glucose-lowering effect by inhibiting hepatic gluconeogenesis and opposing the action of glucagon. The inhibition of mitochondrial complex I results in defective cAMP and protein kinase A signalling in response to glucagon. Stimulation of 5'-AMP-activated protein kinase, although dispensable for the glucose-lowering effect of metformin, confers insulin sensitivity, mainly by modulating lipid metabolism. Metformin might influence tumourigenesis, both indirectly, through the systemic reduction of insulin levels, and directly, via the induction of energetic stress; however, these effects require further investigation. Here, we discuss the updated understanding of the antigluconeogenic action of metformin in the liver and the implications of the discoveries of metformin targets for the treatment of diabetes mellitus and cancer. ",
+     "annotations": [
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D003920",
+        "type": "Disease",
+        "name": "Diabetes Mellitus",
+        "normalized_id": "D003920"
+       },
+       "text": "diabetes mellitus"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D005947",
+        "type": "Chemical",
+        "name": "Glucose",
+        "normalized_id": "D005947"
+       },
+       "text": "glucose"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D005947",
+        "type": "Chemical",
+        "name": "Glucose",
+        "normalized_id": "D005947"
+       },
+       "text": "glucose"
+      },
+      {
+       "infons": {
+        "identifier": "2641",
+        "type": "Gene",
+        "name": "GCG",
+        "normalized_id": 2641
+       },
+       "text": "glucagon"
+      },
+      {
+       "infons": {
+        "identifier": "-",
+        "type": "Chemical",
+        "name": null,
+        "normalized_id": null
+       },
+       "text": "cAMP"
+      },
+      {
+       "infons": {
+        "identifier": "2641",
+        "type": "Gene",
+        "name": "GCG",
+        "normalized_id": 2641
+       },
+       "text": "glucagon"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D005947",
+        "type": "Chemical",
+        "name": "Glucose",
+        "normalized_id": "D005947"
+       },
+       "text": "glucose"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "3630",
+        "type": "Gene",
+        "name": "INS",
+        "normalized_id": 3630
+       },
+       "text": "insulin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008055",
+        "type": "Chemical",
+        "name": "Lipids",
+        "normalized_id": "D008055"
+       },
+       "text": "lipid"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "Metformin"
+      },
+      {
+       "infons": {
+        "identifier": "3630",
+        "type": "Gene",
+        "name": "INS",
+        "normalized_id": 3630
+       },
+       "text": "insulin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D008687",
+        "type": "Chemical",
+        "name": "Metformin",
+        "normalized_id": "D008687"
+       },
+       "text": "metformin"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D003920",
+        "type": "Disease",
+        "name": "Diabetes Mellitus",
+        "normalized_id": "D003920"
+       },
+       "text": "diabetes mellitus"
+      },
+      {
+       "infons": {
+        "identifier": "MESH:D009369",
+        "type": "Disease",
+        "name": "Neoplasms",
+        "normalized_id": "D009369"
+       },
+       "text": "cancer"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
