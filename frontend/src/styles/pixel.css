@@ -743,3 +743,8 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+.retro-render canvas {
+  image-rendering: pixelated;
+  filter: contrast(1.2) saturate(1.4);
+}

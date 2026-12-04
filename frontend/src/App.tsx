@@ -14,6 +14,10 @@ const Signup = lazy(() => import("./features/auth/Signup"));
 const Settings = lazy(() => import("./features/settings/Settings"));
 const ChatPage = lazy(() => import("./features/chat/ChatPage"));
 const NotFound = lazy(() => import("./features/NotFound"));
+const MoleculesPage = lazy(() => import("./features/molecules/MoleculesPage"));
+const LibraryPage = lazy(() => import("./features/library/LibraryPage"));
+const WorkspacesPage = lazy(() => import("./features/workspaces/WorkspacesPage"));
+const AdminPage = lazy(() => import("./features/admin/AdminPage"));
 const KitPage = lazy(() => import("./features/KitPage"));
 
 function Loading() {
@@ -50,6 +54,12 @@ export default function App() {
             <Route path="/app" element={<ChatPage />} />
             <Route path="/app/c/:sessionId" element={<ChatPage />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/molecules" element={<MoleculesPage />} />
+            <Route path="/molecules/:source/:id" element={<MoleculesPage />} />
+            <Route path="/library" element={<LibraryPage />} />
+            <Route path="/workspaces" element={<WorkspacesPage />} />
+            <Route path="/workspaces/:workspaceId" element={<WorkspacesPage />} />
+            <Route path="/admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

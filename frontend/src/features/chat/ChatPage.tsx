@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
+import { ShareDialog } from "../workspaces/WorkspacesPage";
 import { Button, Mascot, useToast } from "../../components/pixel";
 import { api, ApiError } from "../../lib/api";
 import type { ChatMessage, ChatSession, Mode } from "../../lib/types";
@@ -43,6 +44,7 @@ function ChatView({ sessionId, initialMode, title }: { sessionId?: string; initi
   const [uploading, setUploading] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [drawer, setDrawer] = useState<"none" | "chats" | "evidence">("none");
+  const [sharing, setSharing] = useState<string | null>(null);
 
   const messages = useMessages(sessionId);
   const stream = useStream(sessionId);
@@ -192,6 +194,7 @@ function ChatView({ sessionId, initialMode, title }: { sessionId?: string; initi
                       onCite={onCite}
                       activeCite={selection.messageId === m.id ? selection.n : null}
                       onShowSources={(id) => onCite(id, 0)}
+                      extraActions={<Button size="sm" variant="ghost" icon="share" onClick={() => setSharing(m.id)}>Share</Button>}
                     />
                   ),
                 )}
@@ -244,6 +247,7 @@ function ChatView({ sessionId, initialMode, title }: { sessionId?: string; initi
       </div>
 
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {sharing && <ShareDialog messageId={sharing} open onClose={() => setSharing(null)} />}
     </div>
   );
 }
