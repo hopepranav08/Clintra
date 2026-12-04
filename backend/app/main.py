@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from .api import auth, health
 from .config import Settings, get_settings
+from .connectors.http import close_http
 from .db import make_engine, make_sessionmaker
 from .errors import install_error_handlers
 from .llm.factory import make_llm
@@ -26,6 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         yield
+        await close_http()
         await engine.dispose()
 
     app = FastAPI(

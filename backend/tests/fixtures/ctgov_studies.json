@@ -1,0 +1,234 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT02978547",
+     "orgStudyIdInfo": {
+      "id": "H16-02566"
+     },
+     "organization": {
+      "fullName": "British Columbia Cancer Agency",
+      "class": "OTHER"
+     },
+     "briefTitle": "The Effects of Neoadjuvant Metformin on Tumour Cell Proliferation and Tumour Progression in Pancreatic Ductal Adenocarcinoma",
+     "officialTitle": "The Effects of Neoadjuvant Metformin on Tumour Cell Proliferation and Tumour Progression in Pancreatic Ductal Adenocarcinoma",
+     "acronym": "Metformin 001"
+    },
+    "statusModule": {
+     "statusVerifiedDate": "2018-01",
+     "overallStatus": "UNKNOWN",
+     "lastKnownStatus": "NOT_YET_RECRUITING",
+     "expandedAccessInfo": {
+      "hasExpandedAccess": false
+     },
+     "startDateStruct": {
+      "date": "2019-01",
+      "type": "ESTIMATED"
+     },
+     "primaryCompletionDateStruct": {
+      "date": "2020-06",
+      "type": "ESTIMATED"
+     },
+     "completionDateStruct": {
+      "date": "2021-01",
+      "type": "ESTIMATED"
+     },
+     "studyFirstSubmitDate": "2016-11-02",
+     "studyFirstSubmitQcDate": "2016-11-28",
+     "studyFirstPostDateStruct": {
+      "date": "2016-12-01",
+      "type": "ESTIMATED"
+     },
+     "lastUpdateSubmitDate": "2018-01-16",
+     "lastUpdatePostDateStruct": {
+      "date": "2018-01-18",
+      "type": "ACTUAL"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "This is a single arm, non-randomized phase II study of neoadjuvant metformin in resectable PDAC. Twenty patients will be enrolled and treated with metformin 500 mg BD for a minimum of 7 days, until 2 days prior to surgery. Patients will undergo laboratory investigations at baseline, prior to surgery and 4-10 weeks after surgery. Patients eligible for and consented to the optional MRI substudy will undergo diffusion-weighted MRI 1 to 14 days before surgery.\n\nAt surgery, resected tumour and normal tissue will be collected and banked. FFPE specimens will be used for sectioning, histological analysis and IHC for Ki67 (cell proliferation marker), pAMPK, ACC targets, p53 and mTOR targets, apoptotic markers (Bax, Bcl-2, caspases 3, 8 and 9). Fresh frozen tumour and matched normal tissue samples will be used for western blot analysis of insulin and IGF receptors, total and activated ERK and Akt, and RNAseq analysis. Pre-metformin biopsy samples will be retrieved for molecular analysis.\n\nFasting blood samples at baseline and before surgery will be analyzed for glucose and insulin levels. Plasma and whole blood will also be processed and banked for circulating tumour DNA analysis. Urine samples will be sent for metabolomic profiling."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Resectable Pancreatic Ductal Adenocarcinoma"
+     ]
+    },
+    "designModule": {
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Metformin Hydrochloride 500Mg Tablet",
+       "description": "In the event of any grade 2 toxicities (with the exception of hyperglycemia), metformin will be withheld until improvement to \u00e2\u2030\u00a4 grade 1, then restarted at a dose of 500 mg daily. In the event of grade \u00e2\u2030\u00a5 3 toxicities related to metformin, treatment will be discontinued. Metformin therapy will also be discontinued if serum lactate levels are above normal values.",
+       "armGroupLabels": [
+        "Metformin"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT07693452",
+     "orgStudyIdInfo": {
+      "id": "STUDY00000747"
+     },
+     "secondaryIdInfos": [
+      {
+       "id": "UCI 25-149",
+       "type": "OTHER",
+       "domain": "UCI CFCCC"
+      }
+     ],
+     "organization": {
+      "fullName": "University of California, Irvine",
+      "class": "OTHER"
+     },
+     "briefTitle": "Metformin in Pseudomyxoma Peritonei Secondary to Appendiceal Mucinous Neoplasms",
+     "officialTitle": "Use of Metformin in Patients With Pseudomyxoma Peritonei Secondary to Appendiceal Mucinous Neoplasms"
+    },
+    "statusModule": {
+     "statusVerifiedDate": "2026-07",
+     "overallStatus": "RECRUITING",
+     "expandedAccessInfo": {
+      "hasExpandedAccess": false
+     },
+     "startDateStruct": {
+      "date": "2026-06-18",
+      "type": "ACTUAL"
+     },
+     "primaryCompletionDateStruct": {
+      "date": "2028-02",
+      "type": "ESTIMATED"
+     },
+     "completionDateStruct": {
+      "date": "2029-07",
+      "type": "ESTIMATED"
+     },
+     "studyFirstSubmitDate": "2026-07-03",
+     "studyFirstSubmitQcDate": "2026-07-03",
+     "studyFirstPostDateStruct": {
+      "date": "2026-07-09",
+      "type": "ACTUAL"
+     },
+     "lastUpdateSubmitDate": "2026-07-09",
+     "lastUpdatePostDateStruct": {
+      "date": "2026-07-13",
+      "type": "ACTUAL"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "This is a pilot, open-label clinical trial determining the feasibility of metformin therapy in subjects with pseudomyxoma peritonei (PMP) secondary to appendiceal mucinous neoplasms (AMNs)."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Appendiceal Mucinous Neoplasm",
+      "Pseudomyxoma Peritonei"
+     ]
+    },
+    "designModule": {
+     "phases": [
+      "PHASE2"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Metformin",
+       "description": "Given PO",
+       "armGroupLabels": [
+        "Metformin Treatment"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT03477162",
+     "orgStudyIdInfo": {
+      "id": "D17188"
+     },
+     "organization": {
+      "fullName": "Dartmouth-Hitchcock Medical Center",
+      "class": "OTHER"
+     },
+     "briefTitle": "Metformin Pharmacology in Human Cancers: A Proof of Principle Study",
+     "officialTitle": "Metformin Pharmacology in Human Cancers"
+    },
+    "statusModule": {
+     "statusVerifiedDate": "2022-11",
+     "overallStatus": "TERMINATED",
+     "whyStopped": "Enrollment was closed as efforts had become more challenging, and the lab indicated that they were able to obtain their primary objective with the number that had already been enrolled.",
+     "expandedAccessInfo": {
+      "hasExpandedAccess": false
+     },
+     "startDateStruct": {
+      "date": "2018-05-15",
+      "type": "ACTUAL"
+     },
+     "primaryCompletionDateStruct": {
+      "date": "2021-11-30",
+      "type": "ACTUAL"
+     },
+     "completionDateStruct": {
+      "date": "2021-11-30",
+      "type": "ACTUAL"
+     },
+     "studyFirstSubmitDate": "2018-03-14",
+     "studyFirstSubmitQcDate": "2018-03-23",
+     "studyFirstPostDateStruct": {
+      "date": "2018-03-26",
+      "type": "ACTUAL"
+     },
+     "resultsFirstSubmitDate": "2022-11-30",
+     "resultsFirstSubmitQcDate": "2022-11-30",
+     "resultsFirstPostDateStruct": {
+      "date": "2023-10-03",
+      "type": "ACTUAL"
+     },
+     "lastUpdateSubmitDate": "2022-11-30",
+     "lastUpdatePostDateStruct": {
+      "date": "2023-10-03",
+      "type": "ACTUAL"
+     }
+    },
+    "descriptionModule": {
+     "briefSummary": "This is a presurgical (proof of principle, window of opportunity) study in patients with surgically resectable thoracic tumors to determine steady-state tissue and plasma concentrations of metformin."
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Thoracic Neoplasm"
+     ]
+    },
+    "designModule": {
+     "phases": [
+      "EARLY_PHASE1"
+     ]
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "DRUG",
+       "name": "Metformin",
+       "description": "Metformin will be given to patients prior to surgery.",
+       "armGroupLabels": [
+        "Metformin"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
