@@ -1,4 +1,5 @@
-# Local development stack. Production runs on Cloud Run + Neon (see docs/DEPLOY.md).
+# Local stack. `docker compose up db` for development (run the API and Vite yourself),
+# or `docker compose up --build` to run the production image locally on :8080.
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -15,6 +16,22 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  app:
+    build: .
+    profiles: ["full"]
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+asyncpg://clintra:clintra@db:5432/clintra
+      APP_ORIGIN: http://localhost:8080
+      COOKIE_SECURE: "false"
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8080"]
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   pgdata:

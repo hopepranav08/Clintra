@@ -27,6 +27,7 @@ from .middleware import RequestIdMiddleware
 from .security.csrf import CSRFMiddleware
 from .security.headers import SecurityHeadersMiddleware
 from .security.ratelimit import IPRateLimitMiddleware
+from .spa import mount_spa
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -67,6 +68,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(insights.router)
     app.include_router(library.router)
     app.include_router(admin.router)
+    mount_spa(app, settings.static_dir)  # last: catch-all for client routes
 
     # add_middleware wraps: the last added is outermost.
     # Order seen by a request: request id -> security headers -> IP limit -> CSRF -> app.

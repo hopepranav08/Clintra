@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     app_origin: str = "http://localhost:5173"
     cookie_secure: bool = True
     trusted_proxy_hops: int = 0
+    static_dir: str = str(__import__("pathlib").Path(__file__).parent / "static")
     access_token_minutes: int = 15
     refresh_token_days: int = 7
 

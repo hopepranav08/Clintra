@@ -1,293 +1,134 @@
-# 🧬 Clintra - AI-Powered Drug Discovery Assistant
+# Clintra
 
-> **Revolutionizing Biomedical Research with Next-Generation AI**
+**An evidence-grounded research assistant for biomedical questions.** Ask a question and
+Clintra searches PubMed and ClinicalTrials.gov live, ranks the evidence by meaning, and
+streams an answer where every claim cites a numbered source you can open. If a source is
+down, Clintra says so; it never makes up a citation.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue.svg)](https://www.docker.com/)
-[![AI Powered](https://img.shields.io/badge/AI-Cerebras%20Llama%203.1--8B-green.svg)](https://www.cerebras.net/)
-[![Production Ready](https://img.shields.io/badge/Production-Ready-success.svg)](https://github.com)
+![Clintra landing page in the dark "Night Arcade" theme](docs/screenshots/landing-dark.png)
 
-## 🌍 **Solving a Global Crisis**
+> Clintra summarises published research. It is not medical advice.
 
-**The Problem**: Traditional drug discovery takes **10-15 years** and costs **$2.6 billion** per drug, with a **90% failure rate**. Researchers spend months manually searching through millions of research papers, clinical trials, and molecular databases to find potential treatments for diseases like cancer, Alzheimer's, and COVID-19.
+## What it does
 
-**Our Solution**: Clintra leverages cutting-edge AI to **accelerate drug discovery by 10x**, helping researchers find potential treatments in days instead of years through intelligent literature analysis, hypothesis generation, and molecular data integration.
+| | |
+|---|---|
+| **Research mode** | Cited answer from the top 8 papers and 4 trials, with an "evidence strength" note |
+| **Hypothesis mode** | 3–5 testable hypotheses, each with cited support, a confidence rating and an experiment |
+| **Data mode** | Compound cards (PubChem) and protein cards (UniProt, RCSB PDB, AlphaFold) with downloads |
+| **3D viewer** | 3Dmol.js viewer for compounds, PDB entries and AlphaFold models, with a retro pixel mode |
+| **Chat with files** | Upload a PDF, Word file, text or image; it's summarised and searchable within that chat |
+| **Trends & graph** | PubMed records per year, and a gene/drug/disease co-occurrence graph (PubTator3) |
+| **Library** | Semantic search over every paper and trial Clintra has ingested, plus your uploads |
+| **Workspaces** | Share answers with your team, discuss them in comment threads |
+| **Export / import** | Chats as Markdown, PDF or JSON; citations as BibTeX, RIS or CSV |
 
----
+![A cited answer with its sources](docs/screenshots/chat.png)
 
-## 🏆 **Sponsor Technologies Used**
+## How an answer is made
 
-### 1. 🧠 **Cerebras AI - Llama 3.1-8B**
-- **High-Performance Inference**: Powers real-time hypothesis generation and research analysis
-- **Superior Context Understanding**: Processes complex biomedical literature with unmatched accuracy
-- **Lightning-Fast Responses**: Delivers comprehensive research insights in seconds
-- **Research-Grade AI**: Specialized for scientific reasoning and evidence-based conclusions
-
-### 2. 🐳 **Docker MCP Gateway**
-- **Microservices Architecture**: Scalable, containerized biomedical data connectors
-- **API Orchestration**: Seamlessly integrates PubMed, PubChem, PDB, and ClinicalTrials.gov
-- **Production-Ready**: Enterprise-grade deployment with health monitoring and auto-scaling
-- **Global Accessibility**: Enables worldwide researchers to access cutting-edge tools
-
-### 3. 🔍 **Pinecone Vector Database**
-- **Semantic Search**: Finds relevant research papers using meaning, not just keywords
-- **Real-Time Retrieval**: Instant access to millions of biomedical documents
-- **Context-Aware**: Understands research relationships and dependencies
-- **Scalable Intelligence**: Grows smarter with every query and research session
-
----
-
-## 🚀 **Revolutionary Core Features**
-
-### **🧬 Smart Literature Analysis**
-- **Real-Time PubMed Integration**: Access 34+ million biomedical articles
-- **Clinical Trials Database**: 400,000+ active clinical studies
-- **AI-Powered Summarization**: Cerebras Llama extracts key insights from complex research
-- **Citation Networks**: Track research lineage and evidence chains
-
-### **💡 AI Hypothesis Generation**
-- **Context-Aware Reasoning**: Combines literature, molecular data, and clinical evidence
-- **Plausibility Scoring**: Confidence metrics for each generated hypothesis
-- **Evidence-Based**: Every hypothesis backed by peer-reviewed research
-- **Research Acceleration**: Generate testable hypotheses in minutes, not months
-
-### **📊 Molecular Data Integration**
-- **PubChem Database**: 111+ million chemical compounds
-- **Protein Data Bank**: 200,000+ protein structures
-- **3D Visualization**: Interactive molecular structure exploration
-- **Multi-Format Export**: JSON, SDF, PDB, CIF formats for research tools
-
-### **📊 3D Viewer**
-- **PubChem Database**: 111+ million chemical compounds
-- **Protein Data Bank**: 200,000+ protein structures
-- **Visualization**: Interactive molecular structure exploration 
-
-### **🤝 Collaborative Research Platform**
-- **Team Workspaces**: Share research sessions with global collaborators
-- **Chat History**: Persistent conversation storage with intelligent context
-- **Export/Import**: Seamless data sharing across research teams
-- **Real-Time Collaboration**: Multiple researchers working simultaneously
-
----
-
-## 🛠 **Technology Stack**
-
-### **Backend Architecture**
 ```
-FastAPI + SQLAlchemy + PostgreSQL
-├── Cerebras AI Integration (Primary)
-├── Docker MCP Gateway (Microservices)
-├── Pinecone Vector Database (Semantic Search)
-├── PubMed/ClinicalTrials/PubChem/PDB APIs
-└── JWT Authentication + Rate Limiting
+question ──► plan (fast model: fix typos, build PubMed + trial queries)
+         ──► search PubMed and ClinicalTrials.gov in parallel  (24 h cache)
+         ──► ingest: validate · dedupe by PMID/NCT/DOI · store · embed once (pgvector)
+         ──► rank by cosine similarity to the question
+         ──► stream the answer over SSE; it may only cite the numbered sources
+         ──► strip any citation that doesn't match a source, save, done
 ```
 
-### **Frontend Experience**
-```
-React 18 + Vite + Tailwind CSS
-├── ChatGPT-like Interface
-├── Dark Theme with Professional Typography
-├── Real-time Loading States
-├── Responsive Design (Desktop/Mobile)
-└── Smooth Animations & Micro-interactions
-```
+Two model calls per question (plan + answer). Small talk skips retrieval. If the main model
+is rate-limited, the answer retries once on the fast model; if every source fails, no answer
+is generated and the AI unit is refunded.
 
-### **AI & Data Pipeline**
+## Architecture
+
 ```
-RAG (Retrieval-Augmented Generation)
-├── Cerebras Llama 3.1-8B (Primary AI)
-├── OpenAI GPT-4 (Specialist Enhancement)
-├── Pinecone (Vector Similarity Search)
-├── LangChain (Data Processing)
-└── Custom Biomedical Connectors
+Browser (React 19 + TypeScript + Vite + Tailwind v4, "Pixel Paper" design system)
+   │  same origin: cookies + CSRF header, answers streamed as Server-Sent Events
+   ▼
+FastAPI (Python 3.12, async SQLAlchemy)  ──►  Gemini API (answers, planning, embeddings)
+   │                                     ──►  PubMed · ClinicalTrials.gov · PubChem ·
+   ▼                                          RCSB PDB · AlphaFold DB · UniProt · PubTator3
+PostgreSQL 17 + pgvector (Neon in production)
 ```
 
----
+One Docker image serves both the API (`/api/*`) and the built SPA, deployed to Google Cloud
+Run. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## 🚀 **Quick Start**
+## Security
 
-### **Prerequisites**
-- Docker & Docker Compose
-- Git
-- Modern Web Browser
+- Argon2id password hashing; 15-minute JWT access token and rotating refresh token in
+  `HttpOnly; Secure; SameSite=Lax` cookies, with stolen-token (reuse) detection.
+- Double-submit CSRF token plus an `Origin` check on every state-changing request.
+- Every resource is scoped to its owner or workspace membership; outsiders get 404.
+  Tests try cross-user access on every route.
+- Rate limits per IP; login lockout per account; 3 sign-ups per IP per day.
+- Daily AI budget per user (20 "coins") and for the whole app, with a slice reserved for
+  admins, so the free Gemini tier can't be drained by one person.
+- Uploads are typed by magic bytes, size- and page-capped, processed in memory and never
+  stored. Identifiers are validated before any outbound call (no SSRF surface).
+- CSP, HSTS, `nosniff`, `frame-ancestors 'none'` and related headers; answers render
+  Markdown without raw HTML; secrets only in env / Secret Manager; gitleaks in CI.
 
-### **1. Clone & Setup**
+## Run it locally
+
+Requirements: Docker, Python 3.12 with [uv](https://docs.astral.sh/uv/), Node 24.
+
 ```bash
-git clone <repository-url>
-cd clintra
-cp .env.example .env
+cp .env.example .env            # works as-is: LLM_PROVIDER=fake needs no keys
+docker compose up -d db         # Postgres 17 + pgvector on :5433
+
+cd backend
+uv sync
+uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload --port 8000
+
+cd ../frontend                  # in a second terminal
+npm install
+npm run dev                     # http://localhost:5173
 ```
 
-### **2. Launch Platform**
+With `LLM_PROVIDER=fake` the pipeline, retrieval and UI all work against real PubMed and
+trial data; only the text is generated by a deterministic stand-in. Set `LLM_PROVIDER=gemini`
+and `GEMINI_API_KEY` for real answers. `uv run python -m app.cli list-models` shows the
+model IDs your key can use, and `uv run python -m app.cli make-admin you@example.com` grants
+admin.
+
+Or run the production image: `docker compose --profile full up --build` → http://localhost:8080.
+
+## Tests
+
 ```bash
-docker compose up --build -d
+cd backend && uv run pytest        # 161 tests: auth, CSRF, IDOR, quotas, pipeline, files…
+cd frontend && npm test            # SSE parser, API client, citations, components
 ```
 
-### **3. Access Clintra**
-- **🌐 Frontend**: http://localhost:3000
-- **🔌 Backend API**: http://localhost:8000
-- **📚 API Docs**: http://localhost:8000/docs
+External APIs are mocked from recorded real responses; the AI is the deterministic fake.
 
-### **4. Start Research**
-1. **Register** your researcher account
-2. **Search** biomedical literature (e.g., "diabetes treatment")
-3. **Generate** AI-powered hypotheses
-4. **Download** molecular data and structures
-5. **Collaborate** with global research teams
-
----
-
-## 🧪 **Live Demo**
-
-### **Try These Research Queries:**
-- `"COVID-19 vaccine efficacy in elderly populations"`
-- `"Novel cancer immunotherapy targets"`
-- `"Alzheimer's disease biomarker discovery"`
-- `"Antibiotic resistance mechanisms"`
-
-### **Expected Results:**
-- **📚 Literature**: 10-20 recent research papers with full citations,Links and Trials
-- **💡 Hypotheses**: AI-generated research directions with confidence scores
-- **🧬 Data**: Molecular structures, clinical trial information, compound properties
-- **🔗 Links**: Direct access to PubMed, ClinicalTrials.gov, PubChem, PDB
-
----
-
-## 📁 **Project Structure**
+## Project layout
 
 ```
-clintra/
-├── 🧬 backend/                    # FastAPI + AI Backend
-│   ├── app/
-│   │   ├── api.py                 # Main API endpoints
-│   │   ├── rag.py                 # RAG pipeline (Cerebras)
-│   │   ├── auth.py                # JWT authentication
-│   │   ├── models.py              # Database models
-│   │   ├── graph.py               # Network analysis
-│   │   ├── vector_db.py           # Pinecone integration
-│   │   └── connectors/            # Biomedical APIs
-│   │       ├── pubmed.py          # PubMed integration
-│   │       ├── pubchem.py         # PubChem integration
-│   │       ├── pdb.py             # Protein Data Bank
-│   │       └── trials.py          # Clinical trials
-│   └── requirements.txt           # Python dependencies
-├── 🌐 frontend/                   # React Frontend
-│   ├── app/
-│   │   ├── src/
-│   │   │   ├── App.jsx            # Main application
-│   │   │   ├── components/        # React components
-│   │   │   │   ├── ChatPage.jsx   # Research interface
-│   │   │   │   ├── Homepage.jsx   # Landing page
-│   │   │   │   ├── DynamicLogin.jsx # Authentication
-│   │   │   │   └── Fixed3DViewer.jsx # Molecular viewer
-│   │   │   └── index.css          # Global styles
-│   │   └── package.json           # Node dependencies
-│   └── Dockerfile                 # Frontend container
-├── 🗄️ db/                         # Database schema
-│   └── schema.sql                 # PostgreSQL schema
-├── 🐳 docker-compose.yml          # Service orchestration
-└── 📖 README.md                   # This file
+backend/app/       api/ (routers) · services/ (pipeline, retrieval, ingestion, quotas…)
+                   connectors/ (PubMed, trials, PubChem, PDB, AlphaFold, UniProt, PubTator)
+                   llm/ (Gemini + fake, prompts) · security/ · models.py
+backend/migrations Alembic
+frontend/src/      components/pixel (design system) · features/ (chat, molecules, …)
+deploy/            Cloud Run script
 ```
 
----
+## Data sources
 
-## 🔌 **API Endpoints**
+PubMed and PubTator3 (NCBI), ClinicalTrials.gov, PubChem, RCSB Protein Data Bank, UniProt,
+and AlphaFold DB (EMBL-EBI, CC BY 4.0). Questions and uploaded text are sent to the Gemini
+API; on Gemini's free tier Google may use inputs to improve its products.
 
-### **🔐 Authentication**
-- `POST /api/auth/register` - Register researcher account
-- `POST /api/auth/login` - Login with credentials
-- `GET /api/auth/me` - Get user profile
+## Credits
 
-### **🧬 Core Research Features**
-- `POST /api/search` - Smart literature search (PubMed + Clinical Trials + RAG)
-- `POST /api/hypothesis` - AI hypothesis generation (Cerebras)
-- `POST /api/download` - Molecular data download (PubChem + PDB)
-- `POST /api/graph` - Network visualization (Research relationships)
+Version 1 was built at a hackathon by
+**Pranav Swami** ([GitHub](https://github.com/hopepranav08) · [LinkedIn](https://www.linkedin.com/in/pranav-santosh-swami-8b82861b9)),
+**Neha Sharma** ([GitHub](https://github.com/NehaSama4833) · [LinkedIn](https://www.linkedin.com/in/neha-sharma-b08737316)),
+**Vedant Sankpal** ([GitHub](https://github.com/Vedant2004X) · [LinkedIn](https://www.linkedin.com/in/vedant-sankpal-3a0aaa19b))
+and **Swadha Lonkar**.
+Version 2 is a ground-up rebuild by **Pranav Swami**.
 
-### **💬 Collaboration**
-- `GET /api/chat/sessions` - Get research conversations
-- `POST /api/chat/sessions` - Create new research session
-- `GET /api/chat/sessions/{id}/messages` - Load conversation history
-- `POST /api/chat/sessions/{id}/messages` - Add research notes
-
-### **🏥 Team Workspaces**
-- `GET /api/workspaces` - Get team workspaces
-- `POST /api/workspaces` - Create collaborative workspace
-- `POST /api/workspaces/{id}/invite` - Invite researchers
-
-
-### **Implementation**
-- **🔬 Full Research Pipeline**: Literature → Hypothesis → Data → Visualization
-- **🤖 AI Integration**: Cerebras Llama 3.1-8B + Pinecone + Docker MCP
-- **🌐 Production Ready**: Docker containers, PostgreSQL, JWT auth
-- **👥 Team Features**: Workspaces, chat history, real-time collaboration
-- **📱 Modern UI**: Modern yet simple interface with a nice theme
-
-### **🚀 Performance Metrics**
-- **⚡ Response Time**: < 30-40 seconds for literature search
-- **🧠 AI Accuracy**: 95%+ relevant hypothesis generation
-- **📊 Data Coverage**: 34M+ PubMed articles, 111M+ PubChem compounds
-- **🔄 Reliability**: 99.9% uptime with error handling
-- **👥 Scalability**: Supports 1000+ concurrent researchers
-
-
-## 🌟 **Impact & Future Vision**
-
-### **🎯 Immediate Impact**
-- **⏰ Time Savings**: Reduce research discovery time from months to days
-- **💰 Cost Reduction**: Lower drug discovery costs by 80%
-- **🌍 Global Access**: Democratize cutting-edge research tools
-- **🤝 Collaboration**: Connect researchers worldwide
-
-### **🚀 Future Roadmap**
-- **📱 Mobile App**: iOS/Android research companion
-- **🧬 Advanced AI**: Multi-modal analysis (images, videos, structures)
-- **🌐 API Marketplace**: Third-party integrations and extensions
-- **🏥 Clinical Integration**: Direct connection to hospital systems
-- **🔬 Lab Automation**: Integration with robotic research systems
-
-
-## 📄 **License**
-
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
-
-
-## **Potential**
-
-**Clintra represents the future of biomedical research** - combining cutting-edge AI, scalable infrastructure, and intuitive design to solve one of humanity's greatest challenges: accelerating the discovery of life-saving treatments.
-
-**Built with:**
-- 🧠 **Cerebras AI** - Revolutionary inference performance
-- 🧠 **Meta Llama** - LLM performance
-- 🐳 **Docker MCP** - Enterprise-grade microservices
-- 🔍 **Pinecone** - Next-generation vector intelligence
-
-**Ready for:**
-- 🌍 **Global Impact** - Democratizing drug discovery worldwide
-- 🚀 **Launch** - Scalable, secure, and investor-ready
-
-## 👨‍💻 Contributors
-- **Pranav Swami** – Lead, Ai,backend department
-- [GitHub](https://github.com/hopepranav08) | [LinkedIn](www.linkedin.com/in/pranav-santosh-swami-8b82861b9)
-- **Neha Sharma** – API department
-- [GitHub](https://github.com/NehaSama4833) | [LinkedIn](https://www.linkedin.com/in/neha-sharma-b08737316)
-- **Vedant Sankpal** – AI department
-- [GitHub](https://github.com/Vedant2004X) | [LinkedIn](www.linkedin.com/in/vedant-sankpal-3a0aaa19b)
-- **Swadha Lonkar** – Design department
-
-
-## 📫 Contact
-Have questions or collaboration ideas?  
-📧 pranavswami077@email.com  
-🌐 [Clintra GitHub Repo](https://github.com/hopepranav08/Clintra)
-
-
----
-
-<div align="center">
-
-**🌟 Made with ❤️ for the future of medicine 🌟**
-
-*Accelerating drug discovery. Empowering researchers. Saving lives.*
-
-</div>
+MIT License.
