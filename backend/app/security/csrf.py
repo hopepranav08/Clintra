@@ -9,6 +9,7 @@ import hmac
 import json
 import secrets
 from http.cookies import SimpleCookie
+from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -50,7 +51,7 @@ class CSRFMiddleware:
             header_token = headers.get("x-csrf-token", "")
             origin = headers.get("origin")
             ok = bool(cookie_token) and hmac.compare_digest(cookie_token, header_token)
-            if origin is not None and origin != self.settings.app_origin:
+            if origin is not None and not self._origin_allowed(origin, headers.get("host")):
                 ok = False
             if not ok:
                 await self._reject(send)
@@ -68,6 +69,13 @@ class CSRFMiddleware:
 
         scope.setdefault("state", {})["csrf_token"] = cookie_token or new_token
         await self.app(scope, receive, send_with_cookie)
+
+    def _origin_allowed(self, origin: str, host: str | None) -> bool:
+        """The configured origin, or the request's own origin (same-origin deployments can
+        be reached on several hostnames, e.g. Cloud Run's two service URLs)."""
+        if origin == self.settings.app_origin:
+            return True
+        return bool(host) and urlsplit(origin).netloc == host
 
     async def _reject(self, send: Send) -> None:
         body = json.dumps(

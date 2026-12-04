@@ -182,3 +182,25 @@ async def test_counter_hit_limit_and_refund(db):
     assert exc.value.retry_after > 0
     await refund(db, "login:ip:1.2.3.4", window)
     assert await peek(db, "login:ip:1.2.3.4", window) == 2
+
+
+async def test_csrf_allows_same_origin_when_app_origin_differs(settings):
+    """Cloud Run serves one service on two hostnames; same-origin requests must pass."""
+    app = create_app(settings.model_copy(update={"app_origin": "https://other-name.example"}))
+
+    @app.post("/api/_echo")
+    async def echo():
+        return {"ok": True}
+
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as c:
+        token = (await c.get("/api/auth/csrf")).json()["csrf"]
+        same = await c.post(
+            "/api/_echo", headers={"X-CSRF-Token": token, "Origin": "http://testserver"}
+        )
+        evil = await c.post(
+            "/api/_echo", headers={"X-CSRF-Token": token, "Origin": "https://evil.example"}
+        )
+    await app.state.engine.dispose()
+    assert same.status_code == 200
+    assert evil.status_code == 403

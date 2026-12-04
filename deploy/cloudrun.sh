@@ -62,6 +62,9 @@ gcloud run deploy "$SERVICE" --image "$IMAGE" --region "$REGION" --allow-unauthe
   --min-instances 0 --max-instances 3 --concurrency 40 --memory 1Gi --cpu 1 --timeout 300 \
   --set-secrets "$SECRETS" --set-env-vars "$ENVS,APP_ORIGIN=https://placeholder"
 
-URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')"
+# Cloud Run answers on two hostnames; prefer the deterministic one. CSRF also accepts
+# same-origin requests, so either URL works.
+NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')"
+URL="https://$SERVICE-$NUMBER.$REGION.run.app"
 gcloud run services update "$SERVICE" --region "$REGION" --update-env-vars "APP_ORIGIN=$URL" >/dev/null
 echo "Clintra is live at $URL"
