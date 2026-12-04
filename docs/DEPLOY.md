@@ -29,8 +29,10 @@ LLM_PROVIDER=gemini uv run python -m app.cli list-models
 ```
 
 Set `LLM_MODEL` (a Flash model) and `LLM_FAST_MODEL` (a Flash-Lite model) in `.env` from that
-list. If your models support thinking levels, set `LLM_THINKING_LEVEL=low` for speed. Check
-it all works:
+list. Measured on the free tier in December 2026: `gemini-3.6-flash` with
+`LLM_THINKING_LEVEL=minimal` gives the first token in about 1 s; `low` takes about 4 s, and
+`gemini-3.8-flash` took about 2 minutes per answer, so avoid it on the free tier. Check it
+all works:
 
 ```bash
 LLM_PROVIDER=gemini uv run python -m app.cli llm-smoke
