@@ -3,8 +3,10 @@
 * Access token: short-lived JWT (15 min) in an HttpOnly cookie. Stateless, checked on
   every request.
 * Refresh token: random 32 bytes in an HttpOnly cookie scoped to `/api/auth`. Only its
-  SHA-256 is stored, so a database leak doesn't leak sessions. Each use rotates it; using
-  an already-rotated token means it was stolen, so every session of that user is revoked.
+  SHA-256 is stored, so a database leak doesn't leak sessions. Each use rotates it: the old
+  row is kept, marked `revoked_at`, so presenting it again means it was stolen and every
+  session of that user is ended. Logout and password changes delete rows outright, so a
+  device that was logged out just gets "please log in" without tripping theft detection.
 """
 
 import hashlib
@@ -13,7 +15,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from sqlalchemy import select, update
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import Response
 
@@ -90,20 +92,12 @@ async def issue_refresh(db: AsyncSession, settings: Settings, user: User) -> str
 
 
 async def revoke_all(db: AsyncSession, user_id: int) -> None:
-    await db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=_now())
-    )
+    await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user_id))
     await db.commit()
 
 
 async def revoke_refresh(db: AsyncSession, raw: str) -> None:
-    await db.execute(
-        update(RefreshToken)
-        .where(RefreshToken.token_hash == _hash(raw), RefreshToken.revoked_at.is_(None))
-        .values(revoked_at=_now())
-    )
+    await db.execute(delete(RefreshToken).where(RefreshToken.token_hash == _hash(raw)))
     await db.commit()
 
 
