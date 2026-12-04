@@ -26,6 +26,7 @@ from ..llm import prompts
 from ..llm.base import HypothesisSet, LLMClient, LLMError, LLMRateLimited, Plan, Title
 from ..log import get_logger
 from ..models import ChatMessage, ChatSession, User
+from .cards import card_sources, cards_for_plan
 from .citations import clean_citations
 from .quotas import QuotaTicket, consume_ai, refund_ai
 from .retrieval import retrieve
@@ -201,6 +202,11 @@ async def _hypotheses(
 
 
 def _no_results_message(plan: Plan) -> str:
+    if plan.intent == "data":
+        return (
+            "I couldn't find matching compound or protein records in PubChem, RCSB PDB or "
+            "UniProt. Try the generic drug name, a gene symbol (e.g. EGFR) or a PDB ID."
+        )
     return (
         "I couldn't find any PubMed papers or ClinicalTrials.gov studies for this question "
         f"(PubMed search: `{plan.pubmed_query or plan.corrected_query}`). Try broader terms, "
@@ -288,18 +294,20 @@ async def run_pipeline(
                         ),
                     )
                 )
-                await emit(
-                    Event(
-                        "status",
-                        {"stage": "searching", "text": "Searching PubMed and ClinicalTrials.gov…"},
-                    )
-                )
 
                 async def status(stage: str, text: str) -> None:
                     await emit(Event("status", {"stage": stage, "text": text}))
 
-                retrieval = await retrieve(db, llm, settings, plan, session_id, status)
-                sources, failures = retrieval.sources, retrieval.failures
+                if plan.intent == "data":
+                    await status("searching", "Looking up PubChem, RCSB PDB and AlphaFold…")
+                    cards = await cards_for_plan(settings, plan)
+                    extra["cards"] = cards.as_dict()
+                    await emit(Event("cards", extra["cards"]))
+                    sources, failures = card_sources(cards), cards.failures
+                else:
+                    await status("searching", "Searching PubMed and ClinicalTrials.gov…")
+                    retrieval = await retrieve(db, llm, settings, plan, session_id, status)
+                    sources, failures = retrieval.sources, retrieval.failures
                 run.mark("retrieval")
                 await emit(
                     Event(
@@ -324,6 +332,16 @@ async def run_pipeline(
                 if not sources:
                     text = _no_results_message(plan)
                     await emit(Event("token", {"text": text}))
+                elif plan.intent == "data":
+                    await status("writing", "Summarising the records…")
+                    text = await _stream(
+                        llm,
+                        prompts.DATA_SYSTEM,
+                        prompts.render_answer_prompt(plan.corrected_query, sources, history),
+                        emit,
+                        run,
+                    )
+                    produced_output = True
                 elif plan.intent == "hypothesis":
                     text, extra["hypotheses"] = await _hypotheses(
                         llm, plan, sources, history, emit, run

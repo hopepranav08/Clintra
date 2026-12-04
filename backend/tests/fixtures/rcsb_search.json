@@ -1,0 +1,21 @@
+{
+  "query_id" : "74639f29-5c5a-45f6-aac1-a050b7354826",
+  "result_type" : "entry",
+  "total_count" : 401,
+  "result_set" : [ {
+    "identifier" : "8A27",
+    "score" : 1.0
+  }, {
+    "identifier" : "8A2D",
+    "score" : 1.0
+  }, {
+    "identifier" : "5UG9",
+    "score" : 1.0
+  }, {
+    "identifier" : "5HG8",
+    "score" : 1.0
+  }, {
+    "identifier" : "8A2A",
+    "score" : 1.0
+  } ]
+}
