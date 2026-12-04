@@ -9,7 +9,8 @@ export default defineConfig({
     // The API runs on :8000 in development; same-origin in production.
     proxy: { "/api": { target: "http://localhost:8000" } },
   },
-  build: { outDir: "dist", chunkSizeWarningLimit: 1200 },
+  // Never inline assets as data: URIs; the CSP only allows fonts and scripts from self.
+  build: { outDir: "dist", chunkSizeWarningLimit: 1200, assetsInlineLimit: 0 },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
