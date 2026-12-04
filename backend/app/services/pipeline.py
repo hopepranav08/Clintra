@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from ..config import Settings
 from ..errors import QuotaExceeded
 from ..llm import prompts
-from ..llm.base import LLMClient, LLMError, LLMRateLimited, Plan, Title
+from ..llm.base import HypothesisSet, LLMClient, LLMError, LLMRateLimited, Plan, Title
 from ..log import get_logger
 from ..models import ChatMessage, ChatSession, User
 from .citations import clean_citations
@@ -148,6 +148,58 @@ async def _title_for(llm: LLMClient, question: str) -> str:
     return title[:60]
 
 
+MAX_HYPOTHESES = 5
+
+
+def hypothesis_markdown(items: list[dict]) -> str:
+    if not items:
+        return (
+            "The retrieved sources didn't support a testable hypothesis for this question. "
+            "Try a more specific question."
+        )
+    lines = [f"Here are {len(items)} testable hypotheses grounded in the retrieved sources:", ""]
+    for i, h in enumerate(items, 1):
+        cites = "".join(f"[{c}]" for c in h["citations"])
+        lines.append(
+            f"{i}. **{h['title']}** {cites} — *{h['confidence']} confidence.* {h['rationale']}"
+        )
+        lines.append(f"   - *Test it:* {h['experiment']}")
+    return "\n".join(lines)
+
+
+async def _hypotheses(
+    llm: LLMClient,
+    plan: Plan,
+    sources: list,
+    history: list[tuple[str, str]],
+    emit: Emit,
+    run: _Run,
+) -> tuple[str, list[dict]]:
+    await emit(Event("status", {"stage": "writing", "text": "Generating hypotheses…"}))
+    prompt = prompts.render_answer_prompt(plan.corrected_query, sources, history)
+    result: HypothesisSet | None = None
+    for fast in (False, True):
+        try:
+            result = await llm.generate_json(
+                prompts.HYPOTHESIS_SYSTEM, prompt, HypothesisSet, fast=fast
+            )
+            break
+        except LLMRateLimited:
+            if fast:
+                raise _CapacityError() from None
+    assert result is not None
+    valid = set(range(1, len(sources) + 1))
+    items = []
+    for h in result.hypotheses[:MAX_HYPOTHESES]:
+        h.citations = [c for c in dict.fromkeys(h.citations) if c in valid]
+        items.append(h.model_dump())
+    run.mark("first_token")
+    await emit(Event("hypotheses", {"items": items}))
+    text = hypothesis_markdown(items)
+    await emit(Event("token", {"text": text}))
+    return text, items
+
+
 def _no_results_message(plan: Plan) -> str:
     return (
         "I couldn't find any PubMed papers or ClinicalTrials.gov studies for this question "
@@ -220,6 +272,7 @@ async def run_pipeline(
 
             sources: list = []
             failures: list[str] = []
+            extra: dict[str, Any] = {}
             if plan.intent == "smalltalk":
                 await emit(Event("status", {"stage": "writing", "text": "Replying…"}))
                 text = await _stream(
@@ -271,6 +324,11 @@ async def run_pipeline(
                 if not sources:
                     text = _no_results_message(plan)
                     await emit(Event("token", {"text": text}))
+                elif plan.intent == "hypothesis":
+                    text, extra["hypotheses"] = await _hypotheses(
+                        llm, plan, sources, history, emit, run
+                    )
+                    produced_output = True
                 else:
                     await emit(Event("status", {"stage": "writing", "text": "Writing the answer…"}))
                     text = await _stream(
@@ -296,6 +354,7 @@ async def run_pipeline(
                     "failures": failures,
                     "invalid_citations": invalid,
                     "timings_ms": run.timings,
+                    **extra,
                 },
             )
             db.add(assistant)

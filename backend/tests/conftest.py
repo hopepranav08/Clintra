@@ -88,3 +88,16 @@ async def client(app) -> AsyncIterator[httpx.AsyncClient]:
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as c:
         yield c
+
+
+@pytest.fixture(autouse=True)
+def _no_network_pacing(monkeypatch):
+    """External calls are mocked in tests, so skip retry backoff and per-source pacing."""
+    from app.connectors import http as http_mod
+
+    class _NoWait:
+        async def wait(self) -> None:
+            return None
+
+    monkeypatch.setattr(http_mod, "RETRY_BACKOFF", (0.0, 0.0))
+    monkeypatch.setattr(http_mod, "_limiter", lambda source, settings: _NoWait())

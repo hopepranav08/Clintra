@@ -51,7 +51,8 @@ class FakeLLM:
     def __init__(self, dim: int = 768):
         self.dim = dim
         self.next_text: str | None = None
-        self.next_json: dict[str, Any] | None = None
+        # Scripted structured output by schema name, e.g. json_script["HypothesisSet"] = {...}
+        self.json_script: dict[str, dict[str, Any]] = {}
         self.fail_next: Literal["rate_limit", "unavailable"] | None = None
         # Per-method failure queues, e.g. fail_queue["stream"] = ["rate_limit"].
         self.fail_queue: dict[str, list[str]] = {"json": [], "stream": [], "embed": [], "image": []}
@@ -133,9 +134,8 @@ class FakeLLM:
         self.calls.append(("json", fast))
         self._maybe_fail("json")
         await asyncio.sleep(0)
-        if self.next_json is not None:
-            data, self.next_json = self.next_json, None
-            return schema.model_validate(data)
+        if schema.__name__ in self.json_script:
+            return schema.model_validate(self.json_script.pop(schema.__name__))
         if schema is Plan:
             return self._plan(prompt)  # type: ignore[return-value]
         if schema is HypothesisSet:
