@@ -103,7 +103,7 @@ export interface Cards {
 }
 
 export interface MessageMeta {
-  plan?: Plan & Record<string, unknown>;
+  plan?: Plan;
   failures?: string[];
   hypotheses?: Hypothesis[];
   cards?: Cards;
