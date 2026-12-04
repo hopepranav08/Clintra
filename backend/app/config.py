@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     llm_fast_model: str = "gemini-flash-lite-latest"
     embed_model: str = "gemini-embedding-001"
     embed_dim: int = 768
+    # "", "minimal", "low", "medium" or "high"; empty sends no thinking config (older models).
+    llm_thinking_level: str = ""
 
     # --- External data sources ---------------------------------------------------
     ncbi_api_key: str = ""

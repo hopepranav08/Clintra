@@ -8,6 +8,7 @@ from .api import auth, health
 from .config import Settings, get_settings
 from .db import make_engine, make_sessionmaker
 from .errors import install_error_handlers
+from .llm.factory import make_llm
 from .log import configure_logging
 from .middleware import RequestIdMiddleware
 from .security.csrf import CSRFMiddleware
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = make_sessionmaker(engine)
+    app.state.llm = make_llm(settings)
 
     install_error_handlers(app)
     app.include_router(health.router)
