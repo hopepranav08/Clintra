@@ -53,11 +53,15 @@ class FakeLLM:
         self.next_text: str | None = None
         self.next_json: dict[str, Any] | None = None
         self.fail_next: Literal["rate_limit", "unavailable"] | None = None
+        # Per-method failure queues, e.g. fail_queue["stream"] = ["rate_limit"].
+        self.fail_queue: dict[str, list[str]] = {"json": [], "stream": [], "embed": [], "image": []}
         self.calls: list[tuple[str, bool]] = []
         self.embedded_texts = 0
 
-    def _maybe_fail(self) -> None:
+    def _maybe_fail(self, method: str) -> None:
         kind, self.fail_next = self.fail_next, None
+        if kind is None and self.fail_queue.get(method):
+            kind = self.fail_queue[method].pop(0)
         if kind == "rate_limit":
             raise LLMRateLimited("fake rate limit")
         if kind == "unavailable":
@@ -82,7 +86,7 @@ class FakeLLM:
         self, texts: list[str], *, kind: Literal["query", "document"]
     ) -> list[list[float]]:
         self.calls.append(("embed", False))
-        self._maybe_fail()
+        self._maybe_fail("embed")
         self.embedded_texts += len(texts)
         return [self._vector(t) for t in texts]
 
@@ -127,7 +131,7 @@ class FakeLLM:
         self, system: str, prompt: str, schema: type[T], *, fast: bool = True
     ) -> T:
         self.calls.append(("json", fast))
-        self._maybe_fail()
+        self._maybe_fail("json")
         await asyncio.sleep(0)
         if self.next_json is not None:
             data, self.next_json = self.next_json, None
@@ -163,7 +167,7 @@ class FakeLLM:
         self, system: str, prompt: str, *, fast: bool = False
     ) -> AsyncIterator[str]:
         self.calls.append(("stream", fast))
-        self._maybe_fail()
+        self._maybe_fail("stream")
         if self.next_text is not None:
             text, self.next_text = self.next_text, None
         elif "QUESTION" not in prompt and "SOURCES" not in prompt:
@@ -176,5 +180,5 @@ class FakeLLM:
 
     async def describe_image(self, data: bytes, mime: str, prompt: str) -> str:
         self.calls.append(("image", False))
-        self._maybe_fail()
+        self._maybe_fail("image")
         return f"An uploaded image ({mime}, {len(data)} bytes). Offline demo description."
