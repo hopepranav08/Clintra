@@ -22,3 +22,5 @@ class SourceRef(BaseModel):
     venue: str | None = None  # journal for papers, recruitment status for trials
     snippet: str = Field(default="", max_length=2000)
     authors: list[str] = Field(default_factory=list)
+    # Longer text given to the model only; never serialized to clients or storage.
+    context: str | None = Field(default=None, exclude=True)

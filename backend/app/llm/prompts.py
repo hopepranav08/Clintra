@@ -92,8 +92,9 @@ def render_sources(sources: list[SourceRef]) -> str:
             lines.append(f"Venue: {_clean(s.venue)}")
         if s.authors:
             lines.append(f"Authors: {_clean(', '.join(s.authors[:3]))}")
-        if s.snippet:
-            lines.append(_clean(s.snippet))
+        body = s.context or s.snippet
+        if body:
+            lines.append(_clean(body))
         blocks.append(head + "\n" + "\n".join(lines) + "\n</source>")
     return "\n\n".join(blocks)
 
