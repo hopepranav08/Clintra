@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .api import auth, health
+from .api import auth, health, usage
 from .config import Settings, get_settings
 from .connectors.http import close_http
 from .db import make_engine, make_sessionmaker
@@ -46,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.include_router(health.router)
     app.include_router(auth.router)
+    app.include_router(usage.router)
 
     # add_middleware wraps: the last added is outermost.
     # Order seen by a request: request id -> security headers -> IP limit -> CSRF -> app.

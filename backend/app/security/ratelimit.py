@@ -78,7 +78,7 @@ class IPRateLimitMiddleware:
         await self.app(scope, receive, send)
 
 
-def _window_start(window: timedelta, now: datetime) -> datetime:
+def window_start(window: timedelta, now: datetime) -> datetime:
     seconds = int(window.total_seconds())
     epoch = int(now.timestamp())
     return datetime.fromtimestamp(epoch - epoch % seconds, UTC)
@@ -87,7 +87,7 @@ def _window_start(window: timedelta, now: datetime) -> datetime:
 async def hit(db: AsyncSession, key: str, window: timedelta, limit: int) -> int:
     """Count one event for `key` in the current window; raise RateLimited above `limit`."""
     now = datetime.now(UTC)
-    start = _window_start(window, now)
+    start = window_start(window, now)
     count = (
         await db.execute(
             text(
@@ -106,7 +106,7 @@ async def hit(db: AsyncSession, key: str, window: timedelta, limit: int) -> int:
 
 
 async def peek(db: AsyncSession, key: str, window: timedelta) -> int:
-    start = _window_start(window, datetime.now(UTC))
+    start = window_start(window, datetime.now(UTC))
     value = (
         await db.execute(
             text("SELECT count FROM counters WHERE key = :k AND window_start = :w"),
@@ -117,7 +117,7 @@ async def peek(db: AsyncSession, key: str, window: timedelta) -> int:
 
 
 async def refund(db: AsyncSession, key: str, window: timedelta) -> None:
-    start = _window_start(window, datetime.now(UTC))
+    start = window_start(window, datetime.now(UTC))
     await db.execute(
         text(
             "UPDATE counters SET count = GREATEST(count - 1, 0) "
