@@ -1,52 +1,34 @@
-# Environment variables
+# Secrets
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 
-# Dependencies
-node_modules/
-*/node_modules/
-
-# Python cache
+# Python
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-*.so
-
-# Virtual environments
-venv/
-env/
-ENV/
-
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Docker
-*.log
-
-# Database
-*.db
-*.sqlite3
-
-# Frontend build
-dist/
-build/
-
-# Backend cache
+*.py[cod]
+.venv/
 .pytest_cache/
+.ruff_cache/
 .coverage
 htmlcov/
 
-# Test files
-test_*.json
-test_*.txt
-*test*
+# Node
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Built SPA copied into the backend image
+backend/app/static/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
