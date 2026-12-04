@@ -11,7 +11,8 @@ os.environ.setdefault(
     "DATABASE_URL", "postgresql+asyncpg://clintra:clintra@localhost:5433/clintra_test"
 )
 os.environ.setdefault("LLM_PROVIDER", "fake")
-os.environ.setdefault("JWT_SECRET", "test-secret-that-is-long-enough-for-hs256-signing")
+_TEST_JWT = "test-secret-that-is-long-enough-for-hs256-signing"  # gitleaks:allow
+os.environ.setdefault("JWT_SECRET", _TEST_JWT)
 os.environ.setdefault("APP_ORIGIN", "http://testserver")
 os.environ.setdefault("COOKIE_SECURE", "false")
 os.environ.setdefault("APP_ENV", "test")
