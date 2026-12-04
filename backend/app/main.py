@@ -10,6 +10,9 @@ from .db import make_engine, make_sessionmaker
 from .errors import install_error_handlers
 from .log import configure_logging
 from .middleware import RequestIdMiddleware
+from .security.csrf import CSRFMiddleware
+from .security.headers import SecurityHeadersMiddleware
+from .security.ratelimit import IPRateLimitMiddleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -39,6 +42,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handlers(app)
     app.include_router(health.router)
 
-    # Outermost last: request id wraps everything so every response carries it.
+    # add_middleware wraps: the last added is outermost.
+    # Order seen by a request: request id -> security headers -> IP limit -> CSRF -> app.
+    app.add_middleware(CSRFMiddleware, settings=settings)
+    app.add_middleware(IPRateLimitMiddleware, settings=settings)
+    app.add_middleware(SecurityHeadersMiddleware, settings=settings)
     app.add_middleware(RequestIdMiddleware)
     return app
