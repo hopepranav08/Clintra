@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .api import auth, chat, health, molecules, usage
+from .api import auth, chat, files, health, molecules, usage
 from .config import Settings, get_settings
 from .connectors.http import close_http
 from .db import make_engine, make_sessionmaker
@@ -49,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(usage.router)
     app.include_router(chat.router)
     app.include_router(molecules.router)
+    app.include_router(files.router)
 
     # add_middleware wraps: the last added is outermost.
     # Order seen by a request: request id -> security headers -> IP limit -> CSRF -> app.
