@@ -36,14 +36,15 @@ export const MASCOT_FRAMES: Record<Mood, string[]> = Object.fromEntries(
   Object.entries(FACES).map(([mood, face]) => [mood, [...BASE_TOP, ...face, ...LIQUID]]),
 ) as Record<Mood, string[]>;
 
+// Sprites keep a fixed palette in both themes, like real pixel art.
 const COLORS: Record<string, string> = {
-  k: "var(--ink)",
-  w: "var(--surface)",
+  k: "#111111",
+  w: "#fdfcf6",
   s: "#ffffff",
-  g: "var(--lime)",
-  G: "color-mix(in srgb, var(--lime) 70%, #000)",
-  b: "var(--surface)",
-  c: "var(--pink)",
+  g: "#3fa34d",
+  G: "#2a7a36",
+  b: "#fdfcf6",
+  c: "#f28ab8",
 };
 
 function rects(rows: string[], mood: Mood) {
@@ -60,7 +61,7 @@ function rects(rows: string[], mood: Mood) {
       while (x < row.length && row[x] === ch) x += 1;
       let fill = COLORS[ch];
       if (mood === "error" && (ch === "g" || ch === "G")) {
-        fill = ch === "g" ? "var(--red)" : "color-mix(in srgb, var(--red) 70%, #000)";
+        fill = ch === "g" ? "#e0483f" : "#a8302a";
       }
       out.push({ x: start, y, w: x - start, fill });
     }
@@ -97,14 +98,14 @@ export const Mascot = memo(function Mascot({
         <rect key={i} x={r.x} y={r.y} width={r.w} height={1} fill={r.fill} />
       ))}
       {mood === "found" && (
-        <g fill="var(--sun)" className="mascot-sparkle">
+        <g fill="#ffd21f" className="mascot-sparkle">
           <rect x={13} y={1} width={1} height={3} />
           <rect x={12} y={2} width={3} height={1} />
           <rect x={1} y={4} width={1} height={1} />
         </g>
       )}
       {mood === "thinking" && (
-        <g className="mascot-bubbles" fill="var(--surface)" stroke="var(--ink)" strokeWidth={0.25}>
+        <g className="mascot-bubbles" fill="#fdfcf6" stroke="#111111" strokeWidth={0.25}>
           <rect x={11} y={2} width={1} height={1} />
           <rect x={13} y={0} width={2} height={2} />
         </g>
