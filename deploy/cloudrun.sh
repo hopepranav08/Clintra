@@ -9,7 +9,15 @@ SERVICE="${SERVICE:-clintra}"
 REPO="${REPO:-clintra}"
 IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/$SERVICE:$(git rev-parse --short HEAD)"
 
-set -a; source .env; set +a
+# Read KEY=VALUE pairs from .env without executing anything in it.
+while IFS= read -r line || [ -n "$line" ]; do
+  line="${line%$'\r'}"
+  [[ -z "${line//[[:space:]]/}" || "$line" =~ ^[[:space:]]*# ]] && continue
+  key="${line%%=*}"; val="${line#*=}"
+  [[ "$key" =~ ^[A-Z_][A-Z0-9_]*$ ]] || continue
+  if [[ "$val" =~ ^\"(.*)\"$ || "$val" =~ ^\'(.*)\'$ ]]; then val="${BASH_REMATCH[1]}"; fi
+  export "$key=$val"
+done < .env
 # Prefer Neon's direct (unpooled) endpoint: asyncpg's prepared statements and PgBouncer's
 # transaction pooling don't mix, and 3 instances x 10 connections is well within limits.
 DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:-}}"
