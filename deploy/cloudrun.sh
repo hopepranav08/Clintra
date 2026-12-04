@@ -10,7 +10,11 @@ REPO="${REPO:-clintra}"
 IMAGE="$REGION-docker.pkg.dev/$PROJECT_ID/$REPO/$SERVICE:$(git rev-parse --short HEAD)"
 
 set -a; source .env; set +a
+# Prefer Neon's direct (unpooled) endpoint: asyncpg's prepared statements and PgBouncer's
+# transaction pooling don't mix, and 3 instances x 10 connections is well within limits.
+DATABASE_URL="${DATABASE_URL_UNPOOLED:-${DATABASE_URL:-}}"
 : "${DATABASE_URL:?DATABASE_URL (Neon) missing in .env}"
+case "$DATABASE_URL" in *localhost*|*127.0.0.1*) echo "DATABASE_URL points at localhost; set the Neon URL" >&2; exit 1;; esac
 : "${GEMINI_API_KEY:?GEMINI_API_KEY missing in .env}"
 JWT_SECRET="${JWT_SECRET:-$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')}"
 
@@ -39,7 +43,7 @@ done
 gcloud builds submit --tag "$IMAGE" .
 
 SECRETS="DATABASE_URL=clintra-database-url:latest,GEMINI_API_KEY=clintra-gemini-key:latest,JWT_SECRET=clintra-jwt-secret:latest,NCBI_API_KEY=clintra-ncbi-key:latest"
-ENVS="LLM_PROVIDER=gemini,LLM_MODEL=${LLM_MODEL:-gemini-flash-latest},LLM_FAST_MODEL=${LLM_FAST_MODEL:-gemini-flash-lite-latest},EMBED_MODEL=${EMBED_MODEL:-gemini-embedding-001},LLM_THINKING_LEVEL=${LLM_THINKING_LEVEL:-},NCBI_EMAIL=${NCBI_EMAIL:-},TRUSTED_PROXY_HOPS=1,COOKIE_SECURE=true"
+ENVS="LLM_PROVIDER=gemini,LLM_MODEL=${LLM_MODEL:-gemini-3.6-flash},LLM_FAST_MODEL=${LLM_FAST_MODEL:-gemini-3.5-flash-lite},EMBED_MODEL=${EMBED_MODEL:-gemini-embedding-001},LLM_THINKING_LEVEL=${LLM_THINKING_LEVEL:-minimal},NCBI_EMAIL=${NCBI_EMAIL:-},TRUSTED_PROXY_HOPS=1,COOKIE_SECURE=true"
 
 # Migrations run as a one-off Cloud Run job before the new revision takes traffic.
 gcloud run jobs deploy "$SERVICE-migrate" --image "$IMAGE" --region "$REGION" \

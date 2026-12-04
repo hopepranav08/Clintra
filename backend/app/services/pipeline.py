@@ -23,7 +23,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from ..config import Settings
 from ..errors import QuotaExceeded
 from ..llm import prompts
-from ..llm.base import HypothesisSet, LLMClient, LLMError, LLMRateLimited, Plan, Title
+from ..llm.base import (
+    HypothesisSet,
+    LLMClient,
+    LLMError,
+    LLMRateLimited,
+    LLMUnavailable,
+    Plan,
+    Title,
+)
 from ..log import get_logger
 from ..models import ChatMessage, ChatSession, User
 from .cards import card_sources, cards_for_plan
@@ -48,6 +56,66 @@ _SMALLTALK = re.compile(
     r"bye|goodbye|who are you|what can you do|how are you)\b[\s!.?]*$",
     re.IGNORECASE,
 )
+
+
+_STOPWORDS = {
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "between",
+    "by",
+    "can",
+    "could",
+    "do",
+    "does",
+    "for",
+    "from",
+    "has",
+    "have",
+    "how",
+    "in",
+    "is",
+    "it",
+    "its",
+    "may",
+    "might",
+    "of",
+    "on",
+    "or",
+    "should",
+    "that",
+    "the",
+    "their",
+    "there",
+    "this",
+    "to",
+    "was",
+    "what",
+    "when",
+    "where",
+    "which",
+    "who",
+    "why",
+    "will",
+    "with",
+    "would",
+    "about",
+    "any",
+}
+
+
+def keyword_query(text: str) -> str:
+    """Fallback PubMed query when the planner is unavailable: AND the content words.
+
+    Searching a whole sentence ("Why might X reduce Y?") usually matches nothing.
+    """
+    words = re.findall(r"[A-Za-z0-9][A-Za-z0-9-]*", text.lower())
+    keep = [w for w in words if w not in _STOPWORDS and len(w) > 1][:6]
+    return " AND ".join(keep) if keep else text
 
 
 @dataclass
@@ -129,10 +197,13 @@ async def _stream(llm: LLMClient, system: str, prompt: str, emit: Emit, run: _Ru
                 parts.append(chunk)
                 await emit(Event("token", {"text": chunk}))
             return "".join(parts)
-        except LLMRateLimited:
+        except (LLMRateLimited, LLMUnavailable) as exc:
             if parts or fast:
                 raise _CapacityError() from None
-            log.info("main model rate limited; retrying on fast model")
+            log.info(
+                "main model failed; retrying on fast model",
+                extra={"data": {"error": type(exc).__name__}},
+            )
     raise _CapacityError()
 
 
@@ -185,7 +256,7 @@ async def _hypotheses(
                 prompts.HYPOTHESIS_SYSTEM, prompt, HypothesisSet, fast=fast
             )
             break
-        except LLMRateLimited:
+        except (LLMRateLimited, LLMUnavailable):
             if fast:
                 raise _CapacityError() from None
     assert result is not None
@@ -264,13 +335,18 @@ async def run_pipeline(
                         Plan,
                         fast=True,
                     )
-                except LLMError:
-                    # The plan is a nicety; search with the question itself.
+                except LLMError as exc:
+                    # The plan is a nicety; fall back to keywords from the question.
+                    log.warning(
+                        "planner failed; using keyword query",
+                        extra={"data": {"error": type(exc).__name__}},
+                    )
+                    kw = keyword_query(content)
                     plan = Plan(
                         intent=mode,
                         corrected_query=content,
-                        pubmed_query=content,
-                        trials_query=content,
+                        pubmed_query=kw,
+                        trials_query=kw.replace(" AND ", " "),
                     )
                 if plan.intent != "smalltalk":
                     plan.intent = mode  # the user's chosen mode wins

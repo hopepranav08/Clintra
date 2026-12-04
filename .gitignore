@@ -32,3 +32,7 @@ Thumbs.db
 
 # Logs
 *.log
+.neon
+
+# Neon CLI link file
+.neon

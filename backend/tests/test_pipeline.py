@@ -236,3 +236,26 @@ async def test_history_passed_to_planner(chat, app, db):
     await ask(client, sid, "what about in children?")
     rows = (await db.execute(select(ChatMessage).order_by(ChatMessage.created_at))).scalars()
     assert [m.role for m in rows] == ["user", "assistant", "user", "assistant"]
+
+
+def test_keyword_query_fallback():
+    from app.services.pipeline import keyword_query
+
+    assert keyword_query("Why might GLP-1 agonists reduce alcohol use?") == (
+        "glp-1 AND agonists AND reduce AND alcohol AND use"
+    )
+    assert keyword_query("???") == "???"
+
+
+@respx.mock
+async def test_planner_failure_searches_keywords(chat, app):
+    client, sid = chat
+    routes = mock_literature(respx.mock)
+    app.state.llm.fail_queue["json"] = ["unavailable"]
+    _, events = await ask(client, sid, "Why might GLP-1 agonists reduce alcohol use?")
+    assert (
+        payload(events, "plan")["pubmed_query"]
+        == "glp-1 AND agonists AND reduce AND alcohol AND use"
+    )
+    assert routes["esearch"].called
+    assert names(events)[-1] == "done"

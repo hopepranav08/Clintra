@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     # --- AI provider -------------------------------------------------------------
     llm_provider: Literal["gemini", "fake"] = "fake"
     gemini_api_key: str = ""
-    llm_model: str = "gemini-flash-latest"
-    llm_fast_model: str = "gemini-flash-lite-latest"
+    llm_model: str = "gemini-3.6-flash"
+    llm_fast_model: str = "gemini-3.5-flash-lite"
     embed_model: str = "gemini-embedding-001"
     embed_dim: int = 768
     # "", "minimal", "low", "medium" or "high"; empty sends no thinking config (older models).
