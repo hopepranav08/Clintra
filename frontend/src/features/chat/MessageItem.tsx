@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Markdown } from "../../components/Markdown";
 import { Badge, Button, Icon, Mascot, ProgressBar, useToast } from "../../components/pixel";
 import type { ChatMessage, Mode, Plan } from "../../lib/types";
+import { DataCards } from "./DataCards";
 import { HypothesisCards } from "./HypothesisCards";
 import { MODE_LABEL } from "./queries";
 import type { StreamState } from "./streamStore";
@@ -114,6 +115,7 @@ export function AssistantMessage({
       }
     >
       <PlanLine plan={message.meta.plan} failures={message.meta.failures} mode={message.mode} />
+      <DataCards cards={message.meta.cards} />
       {hypotheses?.length ? (
         <HypothesisCards items={hypotheses} onCite={cite} />
       ) : (
@@ -182,6 +184,7 @@ export function StreamingMessage({
               </Button>
             </div>
             <PlanLine plan={state.plan} failures={state.failures} mode={state.mode} />
+            <DataCards cards={state.cards} />
             {state.hypotheses ? (
               <HypothesisCards items={state.hypotheses} onCite={onCite} />
             ) : state.partial ? (

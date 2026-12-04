@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button, Icon, Modal, useToast } from "../../components/pixel";
 import { api, ApiError } from "../../lib/api";
@@ -97,6 +97,42 @@ function SessionRow({ s, active }: { s: ChatSession; active: boolean }) {
   );
 }
 
+function ImportButton() {
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  async function onFile(file: File) {
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const s = await api<ChatSession>("/api/chat/import", { method: "POST", body: form });
+      void qc.invalidateQueries({ queryKey: ["sessions"] });
+      toast("Chat imported", "success");
+      navigate(`/app/c/${s.id}`);
+    } catch (err) {
+      toast(err instanceof ApiError ? err.message : "Import failed", "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <>
+      <input ref={ref} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void onFile(f);
+          e.target.value = "";
+        }} />
+      <Button size="sm" variant="ghost" icon="upload" busy={busy} className="w-full justify-start" onClick={() => ref.current?.click()}>
+        Import chat (JSON)
+      </Button>
+    </>
+  );
+}
+
 export function Sidebar({ activeId, onSearch }: { activeId?: string; onSearch: () => void }) {
   const sessions = useSessions();
   return (
@@ -114,6 +150,7 @@ export function Sidebar({ activeId, onSearch }: { activeId?: string; onSearch: (
         {sessions.data?.length === 0 && <li className="muted list-none text-sm">No chats yet. Ask your first question.</li>}
         {sessions.data?.map((s) => <SessionRow key={s.id} s={s} active={s.id === activeId} />)}
       </ul>
+      <ImportButton />
     </aside>
   );
 }

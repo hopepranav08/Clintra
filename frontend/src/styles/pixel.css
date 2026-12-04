@@ -705,3 +705,41 @@
   background: var(--ink);
   animation: px-blink 1s steps(2, start) infinite;
 }
+
+/* ---------- charts (palette validated with the dataviz validator, both themes) ---------- */
+.viz-root {
+  --viz-surface: #ffffff;
+  --viz-text: #111111;
+  --viz-text-2: #5f5c55;
+  --viz-grid: rgba(17, 17, 17, 0.1);
+  --viz-edge: rgba(17, 17, 17, 0.22);
+  --series-1: #257de0; /* Gene */
+  --series-2: #f47230; /* Chemical */
+  --series-3: #00b894; /* Disease */
+  --series-4: #f2a600; /* Variant */
+  --series-5: #ee7fac; /* Species */
+}
+[data-theme="dark"] .viz-root {
+  --viz-surface: #16161d;
+  --viz-text: #f4f1e8;
+  --viz-text-2: #a1a1aa;
+  --viz-grid: rgba(244, 241, 232, 0.1);
+  --viz-edge: rgba(244, 241, 232, 0.25);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+}
+.viz-tip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  padding: 4px 8px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  font-size: 12px;
+  white-space: nowrap;
+}

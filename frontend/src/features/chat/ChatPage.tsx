@@ -7,11 +7,14 @@ import { api, ApiError } from "../../lib/api";
 import type { ChatMessage, ChatSession, Mode } from "../../lib/types";
 import { Composer } from "./Composer";
 import { EvidencePanel } from "./EvidencePanel";
+import { ExportMenu } from "./ExportMenu";
+import { GraphTab } from "./GraphTab";
 import { AssistantMessage, StreamingMessage, UserBubble } from "./MessageItem";
 import { useMessages, useSessions } from "./queries";
 import { SearchDialog } from "./SearchDialog";
 import { Sidebar } from "./Sidebar";
 import { clearStream, sendMessage, stopStream, useStream } from "./streamStore";
+import { TrendsTab } from "./TrendsTab";
 
 const EXAMPLES: Record<Mode, string[]> = {
   research: [
@@ -29,7 +32,7 @@ const EXAMPLES: Record<Mode, string[]> = {
 
 type Selection = { messageId?: string; n?: number | null };
 
-function ChatView({ sessionId, initialMode }: { sessionId?: string; initialMode: Mode }) {
+function ChatView({ sessionId, initialMode, title }: { sessionId?: string; initialMode: Mode; title?: string }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const location = useLocation();
@@ -70,6 +73,10 @@ function ChatView({ sessionId, initialMode }: { sessionId?: string; initialMode:
     ? list.find((m) => m.id === selection.messageId)
     : lastAssistant;
   const evidenceSources = stream && !selection.messageId ? stream.sources : (selectedMessage?.sources ?? []);
+  const evidenceMode = stream && !selection.messageId ? stream.mode : selectedMessage?.mode;
+  const trendQuery =
+    evidenceMode === "data" ? undefined : stream && !selection.messageId ? stream.plan?.pubmed_query : selectedMessage?.meta.plan?.pubmed_query;
+  const paperIds = evidenceSources.filter((s) => s.kind === "paper").map((s) => s.id);
 
   const onCite = useCallback((messageId: string, n: number) => {
     setSelection({ messageId, n });
@@ -142,11 +149,15 @@ function ChatView({ sessionId, initialMode }: { sessionId?: string; initialMode:
       </div>
 
       <section className="flex min-h-0 flex-col" aria-label="Conversation">
-        <div className="flex items-center gap-2 border-b-[3px] border-line px-3 py-2 md:hidden">
-          <Button size="sm" icon="menu" onClick={() => setDrawer((d) => (d === "chats" ? "none" : "chats"))}>
+        <div className="flex items-center gap-2 border-b-[3px] border-line px-3 py-2">
+          <Button size="sm" icon="menu" className="md:hidden" onClick={() => setDrawer((d) => (d === "chats" ? "none" : "chats"))}>
             Chats
           </Button>
-          <Button size="sm" icon="book" className="ml-auto" onClick={() => setDrawer((d) => (d === "evidence" ? "none" : "evidence"))}>
+          <h2 className="min-w-0 flex-1 truncate text-lg" title={title}>
+            {title ?? "New chat"}
+          </h2>
+          {sessionId && list.length > 0 && <ExportMenu sessionId={sessionId} />}
+          <Button size="sm" icon="book" className="xl:hidden" onClick={() => setDrawer((d) => (d === "evidence" ? "none" : "evidence"))}>
             Evidence
           </Button>
         </div>
@@ -222,9 +233,12 @@ function ChatView({ sessionId, initialMode }: { sessionId?: string; initialMode:
         <div className="relative h-full">
           <Button size="sm" icon="close" aria-label="Close evidence" className="absolute right-3 top-3 z-10 xl:hidden" onClick={() => setDrawer("none")} />
           <EvidencePanel
+            key={selection.messageId ?? "latest"}
             sources={evidenceSources}
             activeN={selection.n || null}
             emptyHint={empty ? undefined : "This answer has no sources."}
+            trends={trendQuery ? <TrendsTab query={trendQuery} /> : undefined}
+            graph={paperIds.length ? <GraphTab pmids={paperIds} /> : undefined}
           />
         </div>
       </div>
@@ -237,7 +251,9 @@ function ChatView({ sessionId, initialMode }: { sessionId?: string; initialMode:
 export default function ChatPage() {
   const { sessionId } = useParams();
   const sessions = useSessions();
-  const mode = sessions.data?.find((s) => s.id === sessionId)?.mode ?? "research";
+  const session = sessions.data?.find((s) => s.id === sessionId);
   // Remount per chat so draft, selection and mode reset cleanly.
-  return <ChatView key={sessionId ?? "new"} sessionId={sessionId} initialMode={mode} />;
+  return (
+    <ChatView key={sessionId ?? "new"} sessionId={sessionId} initialMode={session?.mode ?? "research"} title={session?.title} />
+  );
 }

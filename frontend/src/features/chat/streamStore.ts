@@ -6,6 +6,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { ApiError } from "../../lib/api";
 import { streamSSE } from "../../lib/sse";
+import { trendsQuery } from "./queries";
 import type {
   Cards,
   ChatMessage,
@@ -148,6 +149,10 @@ export async function sendMessage(
               assistant,
             ]);
             onUpdate?.();
+            // Warm the Trends tab in the background; PubMed counts take a few seconds.
+            if (mode !== "data" && s.plan?.pubmed_query && s.sources.length) {
+              void qc.prefetchQuery(trendsQuery(s.plan.pubmed_query));
+            }
             streams.delete(sessionId);
             emit();
             break;
