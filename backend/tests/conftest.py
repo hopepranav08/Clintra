@@ -16,13 +16,18 @@ os.environ.setdefault("APP_ORIGIN", "http://testserver")
 os.environ.setdefault("COOKIE_SECURE", "false")
 os.environ.setdefault("APP_ENV", "test")
 
+import asyncio
 from collections.abc import AsyncIterator
 
+import asyncpg
 import httpx
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings, get_settings
+from app.db import make_engine, make_sessionmaker, normalize_db_url
 from app.main import create_app
+from tests.utils import alembic_config, run_alembic
 
 
 @pytest.fixture(scope="session")
@@ -30,9 +35,52 @@ def settings() -> Settings:
     return get_settings()
 
 
+def _asyncpg_dsn(settings: Settings) -> str:
+    return normalize_db_url(settings.database_url).replace("postgresql+asyncpg://", "postgresql://")
+
+
+@pytest.fixture(scope="session", autouse=True)
+async def _schema(settings: Settings):
+    """Build the test schema once per run from the real migrations."""
+    conn = await asyncpg.connect(_asyncpg_dsn(settings))
+    await conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+    await conn.close()
+    await asyncio.to_thread(run_alembic, alembic_config(settings.database_url), "upgrade", "head")
+    yield
+
+
+@pytest.fixture(autouse=True)
+async def _clean_tables(settings: Settings, _schema):
+    conn = await asyncpg.connect(_asyncpg_dsn(settings))
+    try:
+        tables = await conn.fetch(
+            "SELECT tablename FROM pg_tables WHERE schemaname='public' "
+            "AND tablename <> 'alembic_version'"
+        )
+        names = ", ".join(f'"{t["tablename"]}"' for t in tables)
+        await conn.execute(f"TRUNCATE {names} RESTART IDENTITY CASCADE")
+    finally:
+        await conn.close()
+
+
+@pytest.fixture(scope="session")
+async def engine(settings: Settings):
+    eng = make_engine(settings.database_url)
+    yield eng
+    await eng.dispose()
+
+
+@pytest.fixture
+async def db(engine) -> AsyncIterator[AsyncSession]:
+    async with make_sessionmaker(engine)() as session:
+        yield session
+
+
 @pytest.fixture
 async def app(settings: Settings):
-    return create_app(settings)
+    application = create_app(settings)
+    yield application
+    await application.state.engine.dispose()
 
 
 @pytest.fixture
