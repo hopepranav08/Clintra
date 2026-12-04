@@ -1,0 +1,25 @@
+@import "@fontsource/pixelify-sans/500.css";
+@import "@fontsource/pixelify-sans/600.css";
+@import "@fontsource/pixelify-sans/700.css";
+@import "@fontsource/silkscreen/400.css";
+@import "@fontsource/vt323/400.css";
+@import "@fontsource-variable/inter-tight/index.css";
+
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./pixel.css";
+
+@theme {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-sun: var(--sun);
+  --color-cyan: var(--cyan);
+  --color-lime: var(--lime);
+  --color-lavender: var(--lavender);
+  --color-red: var(--red);
+  --color-amber: var(--amber);
+}

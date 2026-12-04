@@ -1,0 +1,585 @@
+/* Pixel Paper — components and motion. Hard edges, ink borders, offset shadows,
+   stepped animation. Utilities from Tailwind handle layout; this file owns the look. */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.2px);
+    background-size: 16px 16px;
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  ::selection {
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+
+  :focus-visible {
+    outline: 3px dashed var(--focus);
+    outline-offset: 3px;
+  }
+
+  img.pixelated,
+  canvas.pixelated {
+    image-rendering: pixelated;
+  }
+
+  /* Chunky pixel scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--ink);
+    border: 3px solid var(--bg);
+  }
+}
+
+@layer components {
+  /* ---------- type helpers ---------- */
+  .font-display {
+    font-family: var(--font-display);
+  }
+  .font-label {
+    font-family: var(--font-label);
+    letter-spacing: 0.04em;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+    font-size: 1.15em;
+    line-height: 1.2;
+  }
+  .eyebrow {
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .muted {
+    color: var(--muted);
+  }
+
+  /* ---------- panel ---------- */
+  .px-panel {
+    background: var(--surface);
+    border: var(--px) solid var(--line);
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+  .px-panel.flat {
+    box-shadow: none;
+  }
+  .px-panel.tone-sun {
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+  .px-panel.tone-cyan {
+    background: var(--tint-cyan);
+  }
+  .px-panel.tone-lime {
+    background: var(--tint-lime);
+  }
+  .px-panel.tone-lavender {
+    background: var(--tint-lavender);
+  }
+  .px-panel.tone-red {
+    background: var(--tint-red);
+  }
+  .px-panel-title {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    padding: 6px var(--s3);
+    border-bottom: var(--px) solid var(--line);
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--bg-2);
+  }
+
+  /* little "window" dots like an old OS title bar */
+  .px-panel-title .dots {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 4px;
+  }
+  .px-panel-title .dots i {
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--line);
+    display: block;
+  }
+
+  /* ---------- buttons ---------- */
+  .px-btn {
+    --btn-bg: var(--surface);
+    --btn-fg: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s2);
+    min-height: 40px;
+    padding: 0 var(--s4);
+    border: var(--px) solid var(--line);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-label);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 60ms var(--ease-step),
+      box-shadow 60ms var(--ease-step),
+      background-color 80ms linear;
+  }
+  .px-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--shadow);
+  }
+  .px-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--shadow);
+  }
+  .px-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .px-btn.sun {
+    --btn-bg: var(--sun);
+    --btn-fg: var(--on-sun);
+  }
+  .px-btn.solid {
+    --btn-bg: var(--solid);
+    --btn-fg: var(--on-solid);
+  }
+  .px-btn.ghost {
+    --btn-bg: transparent;
+    box-shadow: none;
+    border-color: transparent;
+  }
+  .px-btn.ghost:hover:not(:disabled) {
+    border-color: var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .px-btn.danger {
+    --btn-bg: var(--red);
+    --btn-fg: #fff;
+  }
+  .px-btn.sm {
+    min-height: 32px;
+    padding: 0 var(--s3);
+    font-size: 10px;
+  }
+  .px-btn.lg {
+    min-height: 52px;
+    padding: 0 var(--s5);
+    font-size: 14px;
+  }
+  .px-btn.icon-only {
+    padding: 0;
+    width: 40px;
+  }
+  .px-btn.sm.icon-only {
+    width: 32px;
+  }
+
+  /* ---------- inputs ---------- */
+  .px-input,
+  .px-textarea,
+  .px-select {
+    width: 100%;
+    background: var(--surface);
+    color: var(--ink);
+    border: var(--px) solid var(--line);
+    padding: 10px 12px;
+    font-family: var(--font-body);
+    font-size: 15px;
+    border-radius: 0;
+    outline: none;
+    box-shadow: inset 3px 3px 0 0 var(--line-soft);
+  }
+  .px-input:focus,
+  .px-textarea:focus,
+  .px-select:focus {
+    box-shadow:
+      inset 3px 3px 0 0 var(--line-soft),
+      0 0 0 3px var(--sun);
+  }
+  .px-input::placeholder,
+  .px-textarea::placeholder {
+    color: var(--muted);
+  }
+  .px-label {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .px-field-error {
+    margin-top: 6px;
+    color: var(--red);
+    font-size: 13px;
+  }
+
+  /* ---------- badge / chip ---------- */
+  .px-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border: 2px solid var(--line);
+    background: var(--surface);
+    font-family: var(--font-label);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+  .px-badge.sun {
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+  .px-badge.cyan {
+    background: var(--tint-cyan);
+  }
+  .px-badge.lime {
+    background: var(--tint-lime);
+  }
+  .px-badge.lavender {
+    background: var(--tint-lavender);
+  }
+  .px-badge.red {
+    background: var(--tint-red);
+  }
+  .px-badge.solid {
+    background: var(--solid);
+    color: var(--on-solid);
+  }
+
+  /* ---------- tabs (cartridge switch) ---------- */
+  .px-tabs {
+    display: inline-flex;
+    border: var(--px) solid var(--line);
+    box-shadow: var(--shadow-sm);
+    background: var(--surface);
+  }
+  .px-tab {
+    border: 0;
+    border-right: var(--px) solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    padding: 7px 12px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .px-tab:last-child {
+    border-right: 0;
+  }
+  .px-tab:hover {
+    background: var(--bg-2);
+  }
+  .px-tab[aria-selected="true"] {
+    background: var(--solid);
+    color: var(--on-solid);
+  }
+
+  /* ---------- marquee ---------- */
+  .px-marquee {
+    background: var(--sun);
+    color: var(--on-sun);
+    border-block: var(--px) solid var(--line);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 12px 0;
+  }
+  .px-marquee-track {
+    display: inline-flex;
+    gap: 40px;
+    padding-right: 40px;
+    animation: px-marquee 38s linear infinite;
+    font-family: var(--font-display);
+    font-size: clamp(18px, 2.4vw, 26px);
+  }
+  .px-marquee-track span::after {
+    content: "★";
+    margin-left: 40px;
+  }
+
+  /* ---------- progress (8-bit segments) ---------- */
+  .px-progress {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 3px;
+    padding: 3px;
+    border: var(--px) solid var(--line);
+    background: var(--surface);
+    width: 100%;
+    max-width: 260px;
+  }
+  .px-progress i {
+    height: 10px;
+    background: var(--bg-2);
+  }
+  .px-progress i.on {
+    background: var(--lime);
+  }
+  .px-progress.busy i.on:last-of-type {
+    animation: px-blink 0.6s steps(2, end) infinite;
+  }
+
+  /* ---------- typing dots / cursor ---------- */
+  .px-dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .px-dots i {
+    width: 6px;
+    height: 6px;
+    background: var(--ink);
+    animation: px-bob 1s steps(3, end) infinite;
+  }
+  .px-dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .px-dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  .px-cursor::after {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--ink);
+    animation: px-blink 1s steps(2, start) infinite;
+  }
+
+  /* ---------- modal ---------- */
+  .px-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: var(--s4);
+    background-color: rgba(17, 17, 17, 0.45);
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.12) 0 2px,
+      transparent 2px 4px
+    );
+    animation: px-fade 120ms var(--ease-step);
+  }
+  .px-modal {
+    width: min(560px, 100%);
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    animation: px-pop 160ms steps(4, end);
+  }
+
+  /* ---------- toast ---------- */
+  .px-toasts {
+    position: fixed;
+    right: var(--s4);
+    bottom: var(--s4);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    max-width: min(380px, calc(100vw - 32px));
+  }
+  .px-toast {
+    animation: px-slide-in 200ms steps(4, end);
+  }
+
+  /* ---------- misc decorations ---------- */
+  .dither {
+    background-image: conic-gradient(
+      var(--line-soft) 25%,
+      transparent 0 50%,
+      var(--line-soft) 0 75%,
+      transparent 0
+    );
+    background-size: 4px 4px;
+  }
+  .stripes {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--line-soft) 0 6px,
+      transparent 6px 12px
+    );
+  }
+  .float {
+    animation: px-float 3.2s steps(8, end) infinite;
+  }
+  .float.slow {
+    animation-duration: 4.6s;
+  }
+  .wiggle:hover {
+    animation: px-wiggle 0.4s steps(4, end);
+  }
+  .page-enter {
+    animation: px-dissolve 260ms steps(5, end);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--bg-2) 0 40%, var(--surface-2) 50%, var(--bg-2) 60%);
+    background-size: 300% 100%;
+    animation: px-shimmer 1.2s steps(10, end) infinite;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: 8px;
+    z-index: 100;
+  }
+  .skip-link:focus {
+    left: 8px;
+  }
+}
+
+@keyframes px-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes px-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes px-bob {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  30% {
+    transform: translateY(-5px);
+    opacity: 1;
+  }
+}
+@keyframes px-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-1.5deg);
+  }
+}
+@keyframes px-wiggle {
+  25% {
+    transform: rotate(-3deg);
+  }
+  75% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes px-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes px-pop {
+  from {
+    transform: scale(0.92) translateY(8px);
+    opacity: 0;
+  }
+}
+@keyframes px-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes px-dissolve {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes px-shimmer {
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .px-marquee-track {
+    animation: none;
+  }
+}

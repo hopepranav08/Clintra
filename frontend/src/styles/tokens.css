@@ -1,0 +1,98 @@
+/* Pixel Paper — design tokens.
+   Light: cream paper, ink, sun yellow. Dark "Night Arcade": near-black, sun as the solid. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #faf7ec;
+  --bg-2: #f4f0e3;
+  --surface: #ffffff;
+  --surface-2: #fbf9f1;
+  --ink: #111111;
+  --ink-2: #3b3a36;
+  --muted: #6b6860;
+  --line: #111111;
+  --line-soft: rgba(17, 17, 17, 0.14);
+  --shadow: #111111;
+  --solid: #111111;
+  --on-solid: #faf7ec;
+
+  --sun: #ffe14d;
+  --sun-2: #ffd21f;
+  --on-sun: #111111;
+  --cyan: #0a7ea4;
+  --lime: #2c8a3c;
+  --lavender: #6a5acd;
+  --red: #d23a3a;
+  --amber: #b86e00;
+  --pink: #e0569a;
+
+  --tint-sun: #fff3b0;
+  --tint-cyan: #dff2f8;
+  --tint-lime: #e2f3e4;
+  --tint-lavender: #ebe8ff;
+  --tint-red: #fde4e4;
+
+  --dot: rgba(17, 17, 17, 0.09);
+  --focus: #0a7ea4;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c0c10;
+  --bg-2: #121219;
+  --surface: #16161d;
+  --surface-2: #1d1d26;
+  --ink: #f4f1e8;
+  --ink-2: #d6d1c4;
+  --muted: #a1a1aa;
+  --line: #f4f1e8;
+  --line-soft: rgba(244, 241, 232, 0.16);
+  --shadow: #ffe14d;
+  --solid: #ffe14d;
+  --on-solid: #111111;
+
+  --sun: #ffe14d;
+  --sun-2: #ffd21f;
+  --on-sun: #111111;
+  --cyan: #5cc8e8;
+  --lime: #7bd88f;
+  --lavender: #a99bff;
+  --red: #ff6b6b;
+  --amber: #f5b13d;
+  --pink: #ff8fc4;
+
+  --tint-sun: #3a3216;
+  --tint-cyan: #12313b;
+  --tint-lime: #163221;
+  --tint-lavender: #25213f;
+  --tint-red: #3d1a1a;
+
+  --dot: rgba(244, 241, 232, 0.07);
+  --focus: #5cc8e8;
+}
+
+:root {
+  --font-display: "Pixelify Sans", "VT323", ui-monospace, monospace;
+  --font-label: "Silkscreen", "Pixelify Sans", ui-monospace, monospace;
+  --font-mono: "VT323", ui-monospace, "Cascadia Mono", monospace;
+  --font-body: "Inter Tight Variable", "Inter Tight", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+
+  --px: 3px; /* one "pixel" of border */
+  --shadow-sm: 3px 3px 0 0 var(--shadow);
+  --shadow-md: 5px 5px 0 0 var(--shadow);
+  --shadow-lg: 8px 8px 0 0 var(--shadow);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 72px;
+
+  --nav-h: 64px;
+  --ease-step: steps(4, end);
+}
