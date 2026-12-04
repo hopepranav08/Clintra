@@ -4,7 +4,19 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from .api import auth, chat, export, files, health, insights, molecules, usage, workspaces
+from .api import (
+    admin,
+    auth,
+    chat,
+    export,
+    files,
+    health,
+    insights,
+    library,
+    molecules,
+    usage,
+    workspaces,
+)
 from .config import Settings, get_settings
 from .connectors.http import close_http
 from .db import make_engine, make_sessionmaker
@@ -53,6 +65,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(export.router)
     app.include_router(workspaces.router)
     app.include_router(insights.router)
+    app.include_router(library.router)
+    app.include_router(admin.router)
 
     # add_middleware wraps: the last added is outermost.
     # Order seen by a request: request id -> security headers -> IP limit -> CSRF -> app.

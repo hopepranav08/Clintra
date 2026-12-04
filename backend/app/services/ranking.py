@@ -59,7 +59,7 @@ async def rank_chunks(
     return [(c, d) for c, d in rows.all()]
 
 
-def _snippet(text: str) -> str:
+def snippet_of(text: str) -> str:
     return _cut(text, SNIPPET_CHARS)
 
 
@@ -80,7 +80,7 @@ def document_to_ref(doc: Document, n: int) -> SourceRef:
             url=doc.url,
             year=doc.year,
             venue=venue or None,
-            snippet=_snippet(doc.text),
+            snippet=snippet_of(doc.text),
             context=_cut(doc.text, CONTEXT_CHARS),
         )
     return SourceRef(
@@ -91,7 +91,7 @@ def document_to_ref(doc: Document, n: int) -> SourceRef:
         url=doc.url,
         year=doc.year,
         venue=doc.journal,
-        snippet=_snippet(doc.text),
+        snippet=snippet_of(doc.text),
         authors=list(doc.authors or [])[:3],
         context=_cut(doc.text, CONTEXT_CHARS),
     )
@@ -105,6 +105,6 @@ def chunk_to_ref(chunk: DocumentChunk, doc: Document, n: int) -> SourceRef:
         title=doc.title,
         url=None,
         venue=f"Uploaded file · part {chunk.chunk_index + 1}",
-        snippet=_snippet(chunk.text),
+        snippet=snippet_of(chunk.text),
         context=_cut(chunk.text, CONTEXT_CHARS),
     )
