@@ -11,7 +11,7 @@ import argparse
 import asyncio
 import sys
 
-from sqlalchemy import func, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from .config import Settings, get_settings
@@ -19,11 +19,11 @@ from .connectors import pubmed, trials
 from .connectors.http import close_http
 from .db import make_engine, make_sessionmaker
 from .llm import prompts
-from .llm.base import LLMClient, Plan
+from .llm.base import LLMClient, LLMRateLimited, Plan
 from .llm.factory import make_llm
-from .models import User
+from .models import Document, User
 from .security.ratelimit import purge_old_counters
-from .services.ingestion import ingest
+from .services.ingestion import embed_text, ingest
 from .services.retrieval import purge_cache
 
 
@@ -56,6 +56,44 @@ async def ingest_topic(
     return result.stats
 
 
+async def embed_missing(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    llm: LLMClient,
+    batch: int = 40,
+    pause: float = 20.0,
+    max_waits: int = 30,
+) -> int:
+    """Embed stored papers/trials that have no embedding yet, pacing for free-tier limits."""
+    done = waits = 0
+    while True:
+        async with sessionmaker() as db:
+            rows = list(
+                (
+                    await db.execute(
+                        select(Document)
+                        .where(Document.embedding.is_(None), Document.source != "upload")
+                        .limit(batch)
+                    )
+                ).scalars()
+            )
+            if not rows:
+                return done
+            try:
+                vectors = await llm.embed([embed_text(d) for d in rows], kind="document")
+            except LLMRateLimited:
+                waits += 1
+                if waits > max_waits:
+                    return done
+                print(f"rate limited; waiting {pause:.0f}s ({done} embedded so far)")
+                await asyncio.sleep(pause)
+                continue
+            for doc, vec in zip(rows, vectors, strict=True):
+                doc.embedding = vec
+            await db.commit()
+            done += len(rows)
+            print(f"embedded {done}")
+
+
 async def purge(sessionmaker: async_sessionmaker[AsyncSession]) -> None:
     async with sessionmaker() as db:
         await purge_cache(db)
@@ -86,6 +124,7 @@ async def _main(argv: list[str]) -> int:
     sub.add_parser("list-models", help="Gemini models available to GEMINI_API_KEY")
     sub.add_parser("llm-smoke", help="one plan, one embedding and one short stream")
     sub.add_parser("purge", help="delete expired cache entries and old counters")
+    sub.add_parser("embed-missing", help="embed stored documents that have no embedding yet")
     args = parser.parse_args(argv)
 
     settings = get_settings()
@@ -109,6 +148,8 @@ async def _main(argv: list[str]) -> int:
                     print(f"{name:55} {', '.join(actions)}")
         elif args.cmd == "llm-smoke":
             await llm_smoke(make_llm(settings))
+        elif args.cmd == "embed-missing":
+            print("embedded", await embed_missing(sessionmaker, make_llm(settings)))
         elif args.cmd == "purge":
             await purge(sessionmaker)
             print("purged")

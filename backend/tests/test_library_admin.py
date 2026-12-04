@@ -115,3 +115,18 @@ async def test_cli_ingest_records_run(app, db, settings):
     assert stats["new"] >= 3
     run = (await db.execute(select(IngestionRun))).scalar_one()
     assert run.trigger == "cli" and run.topic == "metformin cancer"
+
+
+async def test_cli_embed_missing_backfills(app, db):
+    from sqlalchemy import func
+
+    app.state.llm.fail_queue["embed"] = ["rate_limit"]
+    await ingest(
+        db, app.state.llm, [Paper(pmid="5", title="Unembedded paper")], [], topic="t", trigger="cli"
+    )
+    missing = select(func.count()).select_from(Document).where(Document.embedding.is_(None))
+    assert (await db.execute(missing)).scalar_one() == 1
+    done = await cli.embed_missing(app.state.sessionmaker, app.state.llm, batch=10, pause=0)
+    assert done == 1
+    db.expire_all()
+    assert (await db.execute(missing)).scalar_one() == 0
