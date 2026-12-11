@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12, <3.14"
 
 [[package]]
@@ -549,7 +549,7 @@ requests = [
 
 [[package]]
 name = "google-genai"
-version = "3.7.0"
+version = "3.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -563,9 +563,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "websockets" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/22/0b/9cda182d23365eb1cd2c6919baac8dd412c86189855e7416c83e0ac3abd8/google_genai-3.7.0.tar.gz", hash = "sha256:8f445472589610ee47dbb59f8dc27b43a5dcb14940053f3d393662c8f2d0ea09", size = 916081, upload-time = "2026-12-02T23:53:29.186Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/5b/e9e07fad52abe12ee9dd6c5e94bf4b949c64c720cba9dd8153c1a6f142c1/google_genai-3.8.0.tar.gz", hash = "sha256:4dcf2b04489dd6ca44f5fad56adc0596400e64dfe9ee3350cb659573ec1e1e90", size = 921134, upload-time = "2026-12-08T03:14:17.93Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a4/68/e8cc5d81f30746c3c51bc2f4c0b3f622e8ce696057b4baa4c14089bc8718/google_genai-3.7.0-py3-none-any.whl", hash = "sha256:a376900506b6482b25ef9c30b83106c3bdb89bdeaea27f580af635b310df4319", size = 1521091, upload-time = "2026-12-02T23:53:27.105Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/57/801f7c995ec4e10dbbdef160b37d9fb107d987a6fdc29ce9d2f6afeee98b/google_genai-3.8.0-py3-none-any.whl", hash = "sha256:64ec53a556dfb0640c426385a69dfbe9d4b2a23910e1e93a4c98eac57959de46", size = 1533289, upload-time = "2026-12-08T03:14:16.056Z" },
 ]
 
 [[package]]
